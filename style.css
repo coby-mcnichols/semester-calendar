@@ -34,7 +34,8 @@ html, body {
 .hidden { display: none !important; }
 
 /* ---------- characters ---------- */
-.char { position: absolute; bottom: 300px; z-index: 3; transition: bottom .5s ease; transform-origin: 50% 100%; }
+.char { position: absolute; bottom: 300px; z-index: 3; transition: bottom .5s ease, opacity .6s ease; transform-origin: 50% 100%; }
+.char.faded { opacity: 0; }
 .char img.sprite, #parky img { display: block; transform-origin: 50% 100%; filter: drop-shadow(0 10px 8px rgba(70, 45, 25, .28)); }
 #parky { left: 430px; }
 #habbi { left: 800px; }
@@ -86,6 +87,43 @@ html, body {
 #stage.finale #cake { bottom: 290px; }
 #stage.finale #habbi { left: 790px; }
 #stage.finale #parky { left: 445px; }
+
+/* ---------- space (the birthday glitch) ---------- */
+#space { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
+#stage.space #space { opacity: 1; }
+#stage.space .prop { opacity: 0 !important; }      /* decor stays switched on, just out of sight */
+#stage.space #parky, #stage.space #habbi { left: 50%; translate: -50% 0; bottom: 330px; animation: drift 3.2s ease-in-out infinite alternate; }
+#stage.space .char img { filter: drop-shadow(0 0 22px rgba(200, 190, 255, .45)); }
+@keyframes drift {
+  from { transform: translateY(0) rotate(-3deg); }
+  to   { transform: translateY(-28px) rotate(3deg); }
+}
+
+#void { position: absolute; inset: 0; z-index: 24; background: #000; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+#void.on { opacity: 1; }
+
+#stage.glitch { animation: glitch .16s steps(1) infinite; }
+@keyframes glitch {
+  0%   { translate: 0 0;        filter: none; }
+  20%  { translate: -16px 6px;  filter: hue-rotate(90deg) saturate(4); }
+  40%  { translate: 14px -5px;  filter: invert(1); }
+  60%  { translate: -7px -11px; filter: hue-rotate(-140deg) contrast(2.5); }
+  80%  { translate: 20px 9px;   filter: grayscale(1) contrast(4); }
+}
+#glitch {
+  position: absolute; inset: 0; z-index: 23; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .35) 0 3px, transparent 3px 7px),
+    linear-gradient(0deg, transparent 0 18%, rgba(255, 0, 90, .55) 18% 23%, transparent 23% 52%, rgba(0, 255, 230, .5) 52% 56%, transparent 56% 79%, rgba(255, 255, 255, .6) 79% 81%, transparent 81%);
+  mix-blend-mode: screen;
+  animation: tear .11s steps(1) infinite;
+}
+@keyframes tear {
+  0%  { background-position: 0 0, 0 0;      translate: 0 0; }
+  25% { background-position: 0 2px, 0 310px; translate: 22px 0; }
+  50% { background-position: 0 5px, 0 -180px; translate: -30px 0; }
+  75% { background-position: 0 1px, 0 520px; translate: 9px 0; }
+}
 
 /* ---------- birthday card ---------- */
 #card {

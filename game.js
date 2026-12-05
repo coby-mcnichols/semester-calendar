@@ -27,6 +27,7 @@
     textbox: $('textbox'), name: $('name'), text: $('text'),
     choices: $('choices'), card: $('card'), overlay: $('card-overlay'),
     title: $('title'), startHint: $('start-hint'), endHint: $('end-hint'), fade: $('fade'),
+    glitch: $('glitch'), void: $('void'),
   };
 
   const sizes = {};              // "parky-neutral" -> natural width
@@ -62,7 +63,7 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   /* ---------- characters ---------- */
-  function setPose(who, pose) {
+  function setPose(who, pose, quiet) {
     const img = who === 'parky' ? el.parkyImg : el.habbiImg;
     const key = who + '-' + pose;
     if (img.dataset.pose === pose) return;
@@ -73,7 +74,44 @@
     if (sizes[key]) img.style.width = Math.round(sizes[key] * scale) + 'px';
     // Sitting Habbi is mirrored so he faces Parky. Runs set their own direction.
     if (who === 'habbi' && !pose.startsWith('run')) el.habbi.classList.toggle('flip', pose !== 'pounce');
-    restartAnim(el[who], 'pop');
+    if (!quiet) restartAnim(el[who], 'pop');
+  }
+
+  /* Talking: while a line types out, the speaker's mouth flaps between these pose pairs.
+     Poses without a partner (knife, tongue, shock...) stay still. */
+  const MOUTH = {
+    parky: { neutral: 'open', open: 'neutral', angry: 'angry-open', 'angry-open': 'angry' },
+    habbi: { neutral: 'open', open: 'neutral' },
+  };
+  function startTalking(speaker) {
+    const who = speaker === 'Parky' ? ['parky'] : speaker === 'Habbi' ? ['habbi'] : speaker && speaker.includes('&') ? ['parky', 'habbi'] : [];
+    const talkers = who
+      .filter((w) => !el[w].classList.contains('hidden') && !el[w].classList.contains('faded'))
+      .map((w) => ({ w, base: (w === 'parky' ? el.parkyImg : el.habbiImg).dataset.pose }))
+      .filter((t) => MOUTH[t.w][t.base]);
+    if (!talkers.length) return () => {};
+    let shut = true;
+    const timer = setInterval(() => {
+      shut = !shut;
+      talkers.forEach((t) => setPose(t.w, shut ? t.base : MOUTH[t.w][t.base], true));
+    }, 140);
+    return () => { clearInterval(timer); talkers.forEach((t) => setPose(t.w, t.base, true)); };
+  }
+
+  /* Shows only one cat: fades the other out, then fades this one in. */
+  async function onlyCat(who, instant) {
+    const other = el[who === 'parky' ? 'habbi' : 'parky'];
+    const me = el[who];
+    if (!other.classList.contains('hidden') && !other.classList.contains('faded')) {
+      other.classList.add('faded');
+      if (!instant) await sleep(650);
+    }
+    if (me.classList.contains('hidden')) {
+      me.classList.add('faded');
+      me.classList.remove('hidden');
+    }
+    void me.offsetWidth;
+    me.classList.remove('faded');
   }
 
   function restartAnim(node, cls) {
@@ -149,6 +187,7 @@
     let n = 0;
     el.text.textContent = '';
     el.textbox.classList.add('typing');
+    const stopTalking = isNarration ? () => {} : startTalking(speaker);
     const timer = setInterval(() => {
       n += 1;
       el.text.textContent = line.slice(0, n);
@@ -157,6 +196,7 @@
     typer = {
       finish() {
         clearInterval(timer);
+        stopTalking();
         el.text.textContent = line;
         el.textbox.classList.remove('typing');
         typer = null;
@@ -183,6 +223,39 @@
 
   /* Applies one beat. `instant` skips animation/text (used by ?beat= jumps). */
   async function apply(beat, instant) {
+    if (typer) typer.finish();                      // stop the last line's mouth flapping before new poses
+
+    if (beat.wait) {                                // hold the screen with no text
+      hideText();
+      if (!instant) await sleep(beat.wait);
+    }
+    if (beat.glitch) {                              // glitch out, then cut to black
+      hideText();
+      if (!instant) {
+        el.glitch.classList.remove('hidden');
+        stage.classList.add('glitch');
+        await sleep(beat.glitch);
+        stage.classList.remove('glitch');
+        el.glitch.classList.add('hidden');
+      }
+      el.void.classList.add('on');
+    }
+    if (beat.space && !stage.classList.contains('space')) {
+      // Out of the black and into space: both cats start invisible, then `only` fades one in.
+      ['parky', 'habbi'].forEach((w) => el[w].classList.add('faded'));
+      stage.classList.add('space');
+      el.void.classList.remove('on');
+      if (!instant) await sleep(500);
+    }
+    if (beat.only) await onlyCat(beat.only, instant);
+    if (beat.party) {                               // back to the decorated room, both cats
+      if (!instant) { el.fade.classList.add('on'); await sleep(520); }
+      stage.classList.remove('space');
+      el.void.classList.remove('on');
+      ['parky', 'habbi'].forEach((w) => el[w].classList.remove('hidden', 'faded'));
+      if (!instant) el.fade.classList.remove('on');
+    }
+
     if (beat.decor) {
       // Snaps straight to the decorated room (no slide-ins), as if it was done while Daddy read the card.
       stage.classList.add('finale', 'instant');
@@ -223,12 +296,20 @@
     else if (beat.narr) showText('', beat.narr, true);
   }
 
-  const isTimed = (beat) => beat.enter || beat.exit || beat.pounce;
+  const isTimed = (beat) => beat.enter || beat.exit || beat.pounce || beat.wait || beat.glitch;
+
+  /* Labels already played. A choice option marked 'once' disappears after its label has been
+     played; when a choice has no options left it jumps to its `otherwise` label instead. */
+  const visited = new Set();
+  const optionsFor = (beat) => beat.choice.filter(([, target, rule]) => !(rule === 'once' && visited.has(target)));
+  let currentOptions = [];
 
   async function play(i) {
     index = i;
     const beat = STORY[i];
     if (!beat) return;
+    if (beat.label) visited.add(beat.label);
+    if (beat.choice && !optionsFor(beat).length) return play(findLabel(beat.otherwise));
 
     mode = 'busy';
     await apply(beat, false);
@@ -241,7 +322,8 @@
       el.textbox.classList.add('nohint');
     } else if (beat.choice) {
       mode = 'choice';
-      showChoices(beat.choice);
+      currentOptions = optionsFor(beat);
+      showChoices(currentOptions);
     } else if (beat.end) {
       mode = 'end';
       hideText();
@@ -314,9 +396,8 @@
     if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
       if (!e.repeat) advance();
-    } else if (mode === 'choice' && (e.key === '1' || e.key === '2')) {
-      const options = STORY[index].choice;
-      choose(options[Number(e.key) - 1][1]);
+    } else if (mode === 'choice' && currentOptions[Number(e.key) - 1]) {
+      choose(currentOptions[Number(e.key) - 1][1]);
     } else if (mode === 'end' && e.key.toLowerCase() === 'r') {
       location.href = location.pathname;
     }
@@ -338,9 +419,16 @@
       const pick = (params.get('pick') || 'A').toUpperCase();
       let i = 0;
       while (i < jump) {
-        await apply(STORY[i], true);
-        if (STORY[i].card) el.card.classList.remove('on');
-        i = STORY[i].choice ? findLabel(STORY[i].choice[pick === 'B' ? 1 : 0][1]) : nextIndex(i);
+        const beat = STORY[i];
+        if (beat.label) visited.add(beat.label);
+        if (beat.choice) {
+          const opts = optionsFor(beat);
+          i = findLabel(opts.length ? (opts[pick === 'B' ? 1 : 0] || opts[0])[1] : beat.otherwise);
+          continue;
+        }
+        await apply(beat, true);
+        if (beat.card) el.card.classList.remove('on');
+        i = nextIndex(i);
       }
       el.title.classList.add('hidden');
       play(jump);

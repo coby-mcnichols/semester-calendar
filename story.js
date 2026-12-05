@@ -11,6 +11,10 @@
      hop       'parky' | 'habbi' | 'both'  (little jump for shouting)
      choice    [[button text, label], …]   goto 'LABEL' jumps to a label
      decor     snaps the room to fully decorated (used right after the card)
+     wait      ms to hold the screen with no text      glitch  ms of glitching, then black
+     space     switch to the space scene               only    'parky' | 'habbi' (fade the other out)
+     party     fade back to the decorated room with both cats
+   Cats' mouths flap automatically while their line types (neutral/open, angry/angry-open).
    ============================================================ */
 
 /* Mommy's card. Text between the backticks appears exactly as typed,
@@ -186,5 +190,56 @@ const STORY = [
   { p: 'angry', h: 'neutral', say: [H, '...'] },
   { p: 'neutral', narr: '…' },
   { h: 'open', say: [H, 'CAKE?'] },
+
+  /* ---------------- EPILOGUE — SOMETHING IS WRONG ----------------
+     10 seconds on the final party screen, then the glitch. */
+  { p: 'neutral', h: 'excited', wait: 10000 },
+  { p: 'open', say: [P, "Wait... I've been here before."] },
+  { h: 'neutral', say: [H, "Daddy... I don't feel so good."] },
+  { glitch: 2000 },
+
+  /* On black. Whichever is picked plays first; then the other one is offered.
+     'once' hides an option once it has been played; with none left it goes to `otherwise`. */
+  { choice: [['December 5th', 'DEC5'], ['2000', 'Y2K']] },
+
+  /* ---- December 5th: Habbi in space ---- */
+  { label: 'DEC5', space: true, only: 'habbi', h: 'open', hop: 'habbi', say: [H, "Daddy, did you know a lot happened on your birthday? And since you're old, I think you're responsible!"] },
+  { h: 'open', say: [H, '1349 — 500 Jews of the Free Imperial City of Nuremberg are massacred during Black Death riots, part of a wave of pogroms across Western Europe.'] },
+  { h: 'open', say: [H, '1492 — Christopher Columbus is the first European to sight Hispaniola (modern Dominican Republic and Haiti).'] },
+  { h: 'open', say: [H, '1590 — Italian bishop Niccolò Sfondrati is chosen as Pope Gregory XIV.'] },
+  { h: 'open', say: [H, '1717 — English pirate Blackbeard ransacks the merchant sloop "Margaret" and keeps her captain, Henry Bostock.'] },
+  { h: 'open', say: [H, '1792 — George Washington is re-elected US President.'] },
+
+  /* Ohio State sits in the middle of Habbi's list. */
+  { h: 'open', hop: 'habbi', say: [H, '2020 — Ohio State crushes Michigan State 52–12!'] },
+  { h: 'excited', choice: [['Go O-HI-O', 'OHIO'], ['Go Bucks', 'BUCKS']] },
+  { label: 'OHIO', h: 'open', hop: 'habbi', say: [H, 'GO O-HI-O!!!'], goto: 'DEC5_MORE' },
+  { label: 'BUCKS', h: 'open', hop: 'habbi', say: [H, 'GO BUCKS!!!'], goto: 'DEC5_MORE' },
+
+  { label: 'DEC5_MORE', h: 'open', say: [H, '1804 — Thomas Jefferson is re-elected US President, and George Clinton is elected Vice-President.'] },
+  { h: 'open', say: [H, '1848 — US President James K. Polk triggers the Gold Rush of 1849 by confirming a gold discovery in California.'] },
+  { h: 'open', say: [H, '1933 — Prohibition ends in the US at 5:32 PM EST when the 21st Amendment is ratified, repealing the 18th Amendment.'] },
+  { h: 'open', say: [H, '1946 — US President Harry Truman creates the Committee on Civil Rights by Executive Order 9808.'] },
+  { h: 'open', say: [H, "Wow, Daddy, you've spent many busy birthdays!"], goto: 'SPACE_NEXT' },
+
+  /* ---- 2000: Parky in space ---- */
+  { label: 'Y2K', space: true, only: 'parky', p: 'open', say: [P, 'Your year was so eventful, Daddy.'] },
+  { p: 'open', say: [P, 'The PlayStation 2 launched.'] },
+  { p: 'open', say: [P, 'American Psycho came out.'] },
+  { p: 'open', say: [P, 'Eminem\'s "The Real Slim Shady" came out.'] },
+  { p: 'open', say: [P, 'The Olympics were held in Sydney.'] },
+  { p: 'open', say: [P, 'McLaren won seven races.'] },
+  { p: 'open', say: [P, 'Ohio State beat Penn State 45–6.'] },
+  { p: 'open', hop: 'parky', say: [P, 'Go Bucks!'] },
+  { p: 'open', say: [P, 'Scientists revealed the first draft of the human genome.'] },
+  { p: 'open', hop: 'parky', say: [P, 'Your birthday means so much to so many people, Daddy!!'], goto: 'SPACE_NEXT' },
+
+  /* ---- after each one: offer the other, then "birthday?" ---- */
+  { label: 'SPACE_NEXT', choice: [['December 5th', 'DEC5', 'once'], ['2000', 'Y2K', 'once']], otherwise: 'BDAY' },
+  { label: 'BDAY', choice: [['birthday?', 'PARTY']] },
+
+  /* ---- back at the party ---- */
+  { label: 'PARTY', party: true, p: 'open', h: 'open', say: [BOTH, 'So many cool people were born today... Józef Piłsudski, Walt Disney....'] },
+  { p: 'open', h: 'open', hop: 'both', say: [BOTH, 'And most importantly... YOU!!!! We love you, Daddy!!'] },
   { end: true, p: 'neutral', h: 'excited' },
 ];
