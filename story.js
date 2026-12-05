@@ -14,6 +14,7 @@
      wait      ms to hold the screen with no text      glitch  ms of glitching, then black
      space     switch to the space scene               only    'parky' | 'habbi' (fade the other out)
      party     fade back to the decorated room with both cats
+     hurt      'parky' | 'habbi'  video-game damage flash (red flicker + knockback)
    Cats' mouths flap automatically while their line types (neutral/open, angry/angry-open).
    ============================================================ */
 
@@ -151,6 +152,8 @@ const STORY = [
   { h: 'excited', hop: 'habbi', say: [H, 'FOR ME?!'] },
   { h: 'open', say: [H, 'I LOVE YOU, DADDY!'] },
   { h: 'excited', hop: 'habbi', narr: 'Habbi is absolutely delighted.' },
+  { h: 'shock', hurt: 'habbi', narr: 'Habbi takes a big bite...' },
+  { h: 'neutral', say: [H, "I'll throw this up later."] },
   { p: 'open', say: [P, 'He would eat the entire cake if you let him.'], goto: 'MOMMY' },
 
   { label: 'B', h: 'shock', narr: "Habbi realises he isn't getting any cake." },

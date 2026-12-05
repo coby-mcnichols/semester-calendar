@@ -53,6 +53,22 @@ html, body {
   100% { scale: 1 1; }
 }
 
+/* Video-game "took damage": red flicker with a little knockback. */
+.char.hurt { animation: hurt .9s linear; }
+@keyframes hurt {
+  0%   { filter: sepia(1) saturate(9) hue-rotate(-45deg) brightness(.95) drop-shadow(0 0 14px #ff1a1a); translate: 0 0; }
+  8%   { translate: 18px 0; }
+  12%  { filter: none; opacity: .3; }
+  16%  { translate: -12px 0; }
+  24%  { filter: sepia(1) saturate(9) hue-rotate(-45deg) brightness(.95) drop-shadow(0 0 14px #ff1a1a); opacity: 1; translate: 8px 0; }
+  36%  { filter: none; opacity: .3; translate: 0 0; }
+  48%  { filter: sepia(1) saturate(9) hue-rotate(-45deg) brightness(.95) drop-shadow(0 0 14px #ff1a1a); opacity: 1; }
+  60%  { filter: none; opacity: .3; }
+  72%  { filter: sepia(1) saturate(9) hue-rotate(-45deg) brightness(.95) drop-shadow(0 0 14px #ff1a1a); opacity: 1; }
+  84%  { filter: none; opacity: .5; }
+  100% { filter: none; opacity: 1; translate: 0 0; }
+}
+
 #habbi .carry {
   position: absolute;
   width: 170px;

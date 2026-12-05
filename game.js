@@ -292,6 +292,12 @@
     if (instant) return;
 
     if (beat.hop) hop(beat.hop);
+    if (beat.hurt) {
+      const node = el[beat.hurt];
+      node.classList.remove('hurt');
+      void node.offsetWidth;                         // restart the flash if it plays twice
+      node.classList.add('hurt');
+    }
     if (beat.say) showText(beat.say[0], beat.say[1], false);
     else if (beat.narr) showText('', beat.narr, true);
   }
