@@ -327,3 +327,85 @@ html, body {
 .escape td { padding: 6px 14px; border-bottom: 1px dashed #e2d5bb; text-align: left; }
 .escape td.pts { text-align: right; font-weight: 900; }
 .escape .big { font: 400 64px var(--hand); margin: 0; }
+
+/* ---------- day 2: Habbi's first Christmas ---------- */
+.village {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1672 / 941;
+  border-radius: 14px;
+  overflow: hidden;
+  container-type: inline-size;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  box-shadow: 0 8px 20px rgba(0,0,0,.25);
+}
+.village .vbg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vcat { position: absolute; bottom: 26%; width: 24%; z-index: 3; transform-origin: 50% 100%; pointer-events: none; }
+.vcat img { display: block; width: 100%; transform-origin: 50% 100%; filter: drop-shadow(0 1cqw .8cqw rgba(20,10,30,.45)); }
+.vcat.parky { left: 3%; }
+.vcat.habbi { width: 22%; z-index: 4; }
+.vcat.habbi.flip img { transform: scaleX(-1); }
+.vcat.hop img { animation: vhop .38s ease; }
+@keyframes vhop { 0%, 100% { translate: 0 0; } 35% { translate: 0 -2.4cqw; } 70% { translate: 0 -.5cqw; } }
+
+.vbox {
+  position: absolute;
+  left: 4%; right: 4%; bottom: 2.4%;
+  height: 25%;
+  z-index: 10;
+  padding: 1.2cqw;
+  background: #fbd5d5;
+  border: .35cqw solid #2f2f2f;
+  border-radius: 2.4cqw 2cqw 2.3cqw 1.9cqw;
+}
+.vinner {
+  position: relative;
+  height: 100%;
+  padding: 1.6cqw 2.6cqw;
+  background: #fbfaf8;
+  border: .35cqw solid #2f2f2f;
+  border-radius: 1.8cqw 1.6cqw 1.7cqw 1.5cqw;
+}
+.vtext { margin: 0; font: 800 2.3cqw/1.3 "Nunito", sans-serif; color: #3a2c25; }
+.vname {
+  position: absolute;
+  left: 3cqw; top: -2.4cqw;
+  padding: .25cqw 1.8cqw;
+  font: 900 2cqw "Nunito", sans-serif; color: #fff;
+  border: .35cqw solid #2f2f2f;
+  border-radius: 1.2cqw;
+  background: #5a4a44;
+}
+.vname:empty { display: none; }
+.vname.parky { background: #4b3a36; }
+.vname.habbi { background: #a8724a; }
+.vhint {
+  position: absolute; right: 1.6cqw; bottom: .8cqw;
+  font: 800 1.3cqw "Nunito", sans-serif; color: #c9a9a4;
+  animation: vblink 1s steps(2, start) infinite;
+}
+.vbox.typing .vhint { visibility: hidden; animation: none; }
+@keyframes vblink { to { opacity: .25; } }
+
+.vchoices {
+  position: absolute; inset: 0; padding-bottom: 18%; z-index: 20;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2cqw;
+  background: rgba(30, 22, 45, .4);
+  cursor: default;
+}
+.vchoices button {
+  min-width: 46%;
+  padding: 1.4cqw 2.6cqw;
+  font: 900 2.3cqw "Nunito", sans-serif; color: #3a2c25;
+  background: #fbfaf8;
+  border: .35cqw solid #2f2f2f;
+  border-radius: 1.7cqw;
+  box-shadow: 0 0 0 .7cqw #fbd5d5, 0 0 0 1.05cqw #2f2f2f;
+  cursor: pointer;
+  transition: scale .12s ease, background .12s ease;
+  animation: pop .25s cubic-bezier(.2,1.4,.4,1);
+}
+.vchoices button:hover, .vchoices button:focus-visible { scale: 1.05; background: #fff1f1; outline: none; }
+.vchoices button kbd { font: inherit; color: #d9667c; margin-right: 1cqw; }
