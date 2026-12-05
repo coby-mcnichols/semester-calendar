@@ -1,5 +1,6 @@
 /* Day 6: colour-by-pixel. Every box shows its colour number; pick a colour, then
-   click or drag over boxes. A box only takes the colour its number asks for. */
+   click or drag over boxes. A box only takes the colour its number asks for.
+   When colours 2-9 are all finished, the white (1) boxes fill themselves in. */
 Advent.day(6, {
   title: 'Day 6 · Colour by Pixel',
   wide: true,
@@ -94,12 +95,37 @@ Advent.day(6, {
       refresh();
       save();
       if (byKey[selected].every((j) => done.has(j))) A.toast(pal[selected].name + ' all done!');
-      if (done.size === total) {
-        finished = true;
-        localStorage.setItem(KEY, JSON.stringify([...done]));
+      if (fillWhite()) A.toast('Every colour done, so the white fills itself in!');
+      checkFinished();
+    }
+
+    // Once every colour except White (1) is finished, the white boxes fill themselves in.
+    function fillWhite() {
+      const others = Object.keys(byKey).filter((k) => k !== '1');
+      if (!byKey['1'] || !others.every((k) => byKey[k].every((j) => done.has(j)))) return false;
+      const left = byKey['1'].filter((i) => !done.has(i));
+      if (!left.length) return false;
+      left.forEach((i, n) => {
+        done.add(i);
+        const c = cells[i];
+        c.classList.remove('target');
+        c.classList.add('done');
+        c.style.transition = 'background .3s ease ' + Math.min(1.2, n * 0.003) + 's';
+        c.style.background = pal['1'].hex;
+      });
+      refresh();
+      save();
+      return true;
+    }
+
+    function checkFinished() {
+      if (finished || done.size !== total) return;
+      finished = true;
+      localStorage.setItem(KEY, JSON.stringify([...done]));
+      setTimeout(() => {
         grid.style.gap = '0';
         A.celebrate(4200).then(A.close);
-      }
+      }, 1300);
     }
 
     // Click or drag to paint.
@@ -122,6 +148,8 @@ Advent.day(6, {
 
     if (finished) grid.style.gap = '0';
     refresh();
+    // Picks up a saved game where only the white was left.
+    if (!finished && fillWhite()) checkFinished();
     return () => { document.removeEventListener('keydown', onKey); localStorage.setItem(KEY, JSON.stringify([...done])); };
   },
 });

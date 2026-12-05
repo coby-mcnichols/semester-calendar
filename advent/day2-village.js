@@ -6,14 +6,14 @@ Advent.day(2, {
   wide: true,
   mount(root, A) {
     const P = 'Parky', H = 'Habbi';
-    const SPRITE = (cat, pose) => 'assets/advent/xmas/' + cat + '-' + pose + '.png';
+    const SPRITE = (cat, pose) => 'assets/advent/xmas/' + cat + '-' + pose + '.png?v=2';
 
-    // run: Habbi zooms back and forth.  pose: [parky pose, habbi pose] when they stop talking.
-    // blank: the start of the line, then the two endings to choose from.
+    // run: Habbi starts zooming back and forth (and never stops).
+    // blank: the start of the line, the two endings to choose from, and how the line ends.
     const SCRIPT = [
       { run: true, say: [H, "It's so pretty Parky, it's so cool!!! So many lights! So many trees to bite! Let's go let's go!!"] },
       { run: true, say: [P, 'Oh Habbi! You’re so silly.'] },
-      { run: false, say: [P, 'Wait… Habbi, is this your first Christmas?'] },
+      { say: [P, 'Wait… Habbi, is this your first Christmas?'] },
       { hop: 'habbi', say: [H, "Yes!!! What's Christmas!?"] },
       { blank: ['Once a year, humans invite a strange bearded man into their homes to deliver', ['cardboard boxes', 'suspiciously acquired objects'], '.'] },
       { blank: ['They bring an enormous tree indoors, cover it in shiny objects and balls, and expect us to', ['not get caught hiding in it', 'not commit several festive felonies'], '.'] },
@@ -49,7 +49,7 @@ Advent.day(2, {
 
     // Preload every pose so swaps never flash.
     ['parky-neutral', 'parky-open', 'parky-tilt', 'habbi-neutral', 'habbi-open', 'habbi-excited',
-      'habbi-tilt', 'habbi-run1', 'habbi-run2'].forEach((n) => { new Image().src = 'assets/advent/xmas/' + n + '.png'; });
+      'habbi-tilt', 'habbi-run1', 'habbi-run2'].forEach((n) => { new Image().src = 'assets/advent/xmas/' + n + '.png?v=2'; });
 
     const pose = { parky: 'neutral', habbi: 'excited' };
     function setPose(cat, p) {
@@ -200,7 +200,8 @@ Advent.day(2, {
           setPose('parky', 'tilt');
           const picked = await choose(options);
           if (!alive) return;
-          await say(P, join(start, picked, end));
+          // Parky just says the answer they picked, not the whole line again.
+          await say(P, picked.charAt(0).toUpperCase() + picked.slice(1) + '.');
           await next();
         }
       }

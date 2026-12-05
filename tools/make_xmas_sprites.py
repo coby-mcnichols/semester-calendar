@@ -15,10 +15,11 @@ CANVAS = (440, 520)   # every pose is pasted bottom-centred on this
 BRIM = (0.36, 0.62)
 
 # pose: (head centre x, head top y) in the original sprite's pixels, hat width, tilt degrees
+# Parky's hat is mirrored (pompom on the left), so his tilts lean the other way.
 POSES = {
-    'parky-neutral': (205, 78, 225, 10),
-    'parky-open':    (205, 78, 225, 10),
-    'parky-tilt':    (195, 82, 225, 18),
+    'parky-neutral': (285, 90, 225, -10),
+    'parky-open':    (285, 90, 225, -10),
+    'parky-tilt':    (265, 96, 225, -8),
     'habbi-neutral': (215, 62, 210, 10),
     'habbi-open':    (210, 64, 210, 10),
     'habbi-excited': (195, 64, 210, 8),
@@ -28,9 +29,12 @@ POSES = {
 }
 
 
-def hat(width, tilt):
+def hat(width, tilt, mirror=False):
     h = HAT.resize((width, round(width * HAT.height / HAT.width)), Image.LANCZOS)
     bx, by = BRIM[0] * h.width, BRIM[1] * h.height
+    if mirror:
+        h = h.transpose(Image.FLIP_LEFT_RIGHT)
+        bx = h.width - bx
     r = h.rotate(tilt, resample=Image.BICUBIC, expand=True)
     # where the brim point ended up after rotating about the centre
     import math
@@ -50,7 +54,7 @@ def main():
         ox = (CANVAS[0] - sprite.width) // 2
         oy = CANVAS[1] - sprite.height
         canvas.alpha_composite(sprite, (ox, oy))
-        r, rx, ry = hat(w, tilt)
+        r, rx, ry = hat(w, tilt, mirror=name.startswith('parky'))
         canvas.alpha_composite(r, (round(ox + hx - rx), round(oy + hy - ry)))
         canvas.save(OUT / f'{name}.png', optimize=True)
         print('wrote', name)

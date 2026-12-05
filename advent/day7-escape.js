@@ -1,10 +1,10 @@
-/* Day 7: escape room built from today's Perceptle (#141, Sat 5 Dec 2026).
+/* Day 7: escape room.
    Five estimation tests, each scored out of 100; the average must reach 70. */
 Advent.day(7, {
   title: 'Day 7 · Escape Room',
   mount(root, A) {
     const PASS = 70;
-    // Today's puzzle values (Perceptle #141, normal mode).
+    // The puzzle values.
     const P = {
       count: {
         n: 53,
@@ -29,7 +29,7 @@ Advent.day(7, {
       view.innerHTML = '';
       view.append(
         A.el('div', 'lock', '🔒'),
-        A.el('div', 'note', 'Today’s Perceptle · #141 · five tiny tests of instinct'),
+        A.el('div', 'note', 'Five tiny tests of instinct'),
       );
       const play = A.el('button', 'btn red', '▶  Play');
       play.type = 'button';
@@ -134,6 +134,11 @@ Advent.day(7, {
       });
       const err = Math.abs(guess - P.count.n) / P.count.n;
       clear(); drawDots(C.ink);
+      // the answer, on a card over the dots
+      g.fillStyle = '#fbf7ee';
+      g.beginPath(); g.roundRect(250, 195, 300, 110, 18); g.fill();
+      text(P.count.n + ' dots', 400, 235, 48, C.good);
+      text('you said ' + guess, 400, 280, 26, C.signal);
       return { name: 'Count', pts: points(err, 0.2), human: 'There were ' + P.count.n + ' dots. You said ' + guess + '.' };
     }
 
