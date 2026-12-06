@@ -120,6 +120,10 @@ def grid_from(img):
             cy = round(sum(c[0] for c in cells) / len(cells))
             cx = round(sum(c[1] for c in cells) / len(cells))
             out[cy][cx] = "3"
+    # Habbi's belly: one of his painted stripes shrinks to a brown line across the tan; keep it tan
+    for x in (27, 28, 29):
+        if out[22][x] == "4":
+            out[22][x] = "5"
     # Parky (the left cat) is a black cat: her browns become black
     for y in range(ROWS):
         for x in range(22):

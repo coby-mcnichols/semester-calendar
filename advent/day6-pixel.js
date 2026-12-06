@@ -10,6 +10,13 @@ Advent.day(6, {
     // Every visit starts on a blank picture; clear what older versions saved.
     localStorage.removeItem('advent-pixel-v1');
     const done = new Set();
+    // Test shortcut: open the calendar with ?almost and only the last 5 black boxes are left.
+    if (new URLSearchParams(location.search).has('almost')) {
+      const flat = art.grid.join('');
+      const black = [...flat].map((k, i) => (k === '2' ? i : -1)).filter((i) => i >= 0);
+      const leave = new Set(black.slice(-5));
+      for (let i = 0; i < flat.length; i++) if (!leave.has(i)) done.add(i);
+    }
     const total = art.cols * art.rows;
 
     // Fit the grid to the panel: cells are 2/3 of the reference sheet's grid.
@@ -190,6 +197,7 @@ Advent.day(6, {
       wrap.replaceChildren(focus);
 
       // ---------- dials ----------
+      let ready = false;               // dials wait until the picture has melted
       const dialW = frameW * 0.94;
       const dials = [0, 1, 2].map((k) => makeDial(k));
       function makeDial(k) {
@@ -211,7 +219,7 @@ Advent.day(6, {
           ticks.push({ i, long, jx: (rnd() - 0.5) * 2, top: (long ? 12 : 18) + (rnd() - 0.5) * 3,
             bot: (long ? 46 : 38) + (rnd() - 0.5) * 3, w: 2.4 + rnd() * 1.2 });
         }
-        const d = { box, v: 0, target: (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.4), set: false };
+        const d = { box, v: 0, target: (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 0.35), set: false };
         d.draw = () => {
           dg.setTransform(dpr, 0, 0, dpr, 0, 0);
           dg.clearRect(0, 0, dialW, h);
@@ -225,7 +233,6 @@ Advent.day(6, {
             if (x < -5 || x > dialW + 5) continue;
             dg.lineWidth = t.i === 0 ? 4 : t.w;
             dg.beginPath(); dg.moveTo(x, t.top); dg.lineTo(x + t.jx * 0.4, t.bot); dg.stroke();
-            if (t.i === 0) { dg.fillStyle = '#17196a'; dg.beginPath(); dg.arc(x, 7, 4, 0, Math.PI * 2); dg.fill(); }
           }
         };
         d.draw();
@@ -238,32 +245,39 @@ Advent.day(6, {
           if (lastX === null || d.set) return;
           d.v = Math.max(-1, Math.min(1, d.v + (e.clientX - lastX) / (dialW * 0.45)));
           lastX = e.clientX;
-          if (Math.abs(d.v) < 0.025) lock(d);
           d.draw();
         });
-        const up = () => { if (lastX !== null && Math.abs(d.v) < 0.06) lock(d); lastX = null; };
+        // Dials never lock on their own: it's solved only when all three are lined up at once.
+        const up = () => { if (lastX !== null) { lastX = null; checkFocus(); } };
         box.addEventListener('pointerup', up);
         box.addEventListener('pointercancel', up);
         return d;
       }
 
-      function lock(d) {
-        if (d.set) return;
-        d.set = true;
-        const from = d.v, t0 = performance.now();
-        (function ease(now) {
-          const t = Math.min(1, (now - t0) / 160);
-          d.v = from * (1 - t); d.draw();
-          if (t < 1 && alive) requestAnimationFrame(ease);
-        })(t0);
-        d.box.classList.add('set');
-        const left = dials.filter((x) => !x.set).length;
-        hint.textContent = left ? (left === 2 ? 'That one’s set! Two to go…' : 'Nearly… one more!') : '';
-        if (!left) setTimeout(solved, 450);
+      function checkFocus() {
+        if (!dials.every((x) => Math.abs(x.v) < 0.07)) return;
+        // all in focus: settle them exactly on the line, then they stay put
+        for (const d of dials) {
+          d.set = true;
+          d.box.classList.add('set');
+          const from = d.v, t0 = performance.now();
+          (function ease(now) {
+            const t = Math.min(1, (now - t0) / 220);
+            d.v = from * (1 - t); d.draw();
+            if (t < 1 && alive) requestAnimationFrame(ease);
+          })(t0);
+        }
+        hint.textContent = '';
+        setTimeout(solved, 450);
       }
 
       // ---------- the picture ----------
-      const amt = (v) => { const e = Math.min(1, Math.abs(v) / 0.75); return e * e * (3 - 2 * e); };
+      // Each dial has its own mess over its whole travel: swirl, scattered pixels, ink.
+      // The painting only shows through when ALL THREE are close together: their combined
+      // focus shrinks the pixel squares bit by bit, so the cats sharpen out of the pixels.
+      const smooth = (a, b, x) => { const e = Math.max(0, Math.min(1, (x - a) / (b - a))); return e * e * (3 - 2 * e); };
+      // eases out, so a dial that's only a little off still leaves a visible wobble/scatter/tint
+      const amt = (v) => { const e = Math.min(1, Math.abs(v) / 0.85); return 1 - (1 - e) * (1 - e); };
       const INK = [[93, 99, 172], [146, 146, 66], [250, 243, 120], [252, 252, 236]];
       const NAVY = [23, 25, 106];
       function render(now) {
@@ -271,14 +285,34 @@ Advent.day(6, {
         const A1 = e1 * 30;
         const ph = dials[0].v * 4 + now * 0.00035 * e1;
         const cp = Math.cos(ph), sp = Math.sin(ph);
-        const b = 1 + e2 * (CELL - 1), pixel = b > 1.4;
-        const m = e2, t = e3;
+        const S = e2 * CELL * 1.6;                       // how far the pixel squares wander
+        // How far the cats have come out of the pixels (0 while the picture melts):
+        // mostly from all three dials together, so the last dial does the big refocus,
+        // plus a faint hint once the best two are close, so the second-to-last one stirs it too.
+        let s = 0;
+        if (ready) {
+          const c = dials.map((d) => 1 - Math.min(1, Math.abs(d.v))).sort((a, z) => z - a);
+          s = Math.max(smooth(0.2, 1, c[0] * c[1] * c[2]), 0.2 * smooth(0.3, 1, c[0] * c[1]));
+        }
+        const b = Math.pow(CELL, 1 - s);                  // square size: 14 → 1
+        const m = 1 - smooth(0, 0.92, s);                 // pixel picture → painting
+        const pixel = b > 1.2, t = e3;
         const o = out.data;
         for (let y = 0, i = 0; y < CH; y++) {
           for (let x = 0; x < CW; x++, i++) {
             let sx = x + A1 * (cp * F[0][i] + sp * F[1][i]);
             let sy = y + A1 * (cp * F[2][i] + sp * F[3][i]);
-            if (pixel) { sx = (Math.floor(sx / b) + 0.5) * b; sy = (Math.floor(sy / b) + 0.5) * b; }
+            if (pixel || S > 0.5) {
+              // scatter works in clumps even once the squares are gone, so it shows as grain
+              const bq = pixel ? b : 3;
+              const qx = Math.floor(sx / bq), qy = Math.floor(sy / bq);
+              if (pixel) { sx = (qx + 0.5) * b; sy = (qy + 0.5) * b; }
+              if (S > 0.5) {
+                const h = Math.imul(qx, 73856093) ^ Math.imul(qy, 19349663);
+                sx += ((h & 255) / 127.5 - 1) * S;
+                sy += (((h >> 8) & 255) / 127.5 - 1) * S;
+              }
+            }
             sx = sx < 0 ? 0 : sx >= CW ? CW - 1 : sx;
             sy = sy < 0 ? 0 : sy >= CH ? CH - 1 : sy;
             const j = ((sy | 0) * CW + (sx | 0)) * 4;
@@ -299,8 +333,7 @@ Advent.day(6, {
         g.putImageData(out, 0, 0);
       }
 
-      // The finished picture first, then it melts as the dials spin away from the line.
-      let ready = false;
+      // The finished pixel picture first, then it melts as the dials spin away from the line.
       render(0);
       const t0 = performance.now();
       (function loop(now) {
@@ -309,7 +342,7 @@ Advent.day(6, {
         if (!ready) {
           const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
           for (const d of dials) { d.v = d.target * e; d.draw(); }
-          if (t === 1) { ready = true; hint.textContent = 'Slide each dial until its dot meets the red line.'; }
+          if (t === 1) { ready = true; hint.textContent = 'Turn the dials to bring the picture back into focus.'; }
         }
         render(now);
         if (!dials.every((d) => d.set && d.v === 0)) raf = requestAnimationFrame(loop);
