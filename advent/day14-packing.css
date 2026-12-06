@@ -1,0 +1,127 @@
+/* ---------- Day 14: on my way to you. The stage is 1000 x 625; things are placed in % of it. ---------- */
+.d14 { display: flex; flex-direction: column; align-items: center; gap: 10px; user-select: none; -webkit-user-select: none; }
+.d14 .hidden { display: none !important; }
+.d14-stage {
+  position: relative;
+  width: min(100%, calc((94vh - 200px) * 1.6));
+  min-width: min(100%, 420px);
+  aspect-ratio: 1000 / 625;
+  border-radius: 14px;
+  overflow: hidden;
+  container-type: inline-size;
+  box-shadow: 0 0 0 3px #6b4f45, 0 10px 24px rgba(60, 30, 20, .25);
+  background: #fbfaf7;
+  touch-action: none;
+}
+.d14-stage.tappable { cursor: pointer; }
+.d14-stage.paper { background: #efeae3; }
+.d14-stage.floor { background: linear-gradient(#e9e1d6 0 58%, #c9a98c 58%); }
+.d14-stage.room { background: #e3d9d1; }
+.d14-say { margin: 0; min-height: 1.3em; max-width: 64ch; text-align: center; font-family: var(--hand); font-size: 21px; line-height: 1.25; color: var(--ink); }
+
+.d14-pic { position: absolute; display: block; pointer-events: none; }
+.d14-cover { inset: 0; width: 100%; height: 100%; }
+.d14-panel {
+  left: 50%; top: 50%; translate: -50% -50%;
+  max-width: 94%; max-height: 92%;
+  border-radius: 6px; box-shadow: 0 .4cqw 1.6cqw rgba(0, 0, 0, .25);
+}
+/* cut-outs stand on the bottom of the stage */
+.d14-cut { left: 50%; bottom: 0; height: 92%; translate: -50% 0; }
+.d14-stage.indoors { background: linear-gradient(#efe8df 0 74%, #c9ab90 74%); }
+
+/* the suitcase */
+.d14-case { bottom: 5%; height: 80%; }
+.d14-lidtop { position: absolute; inset: 0; z-index: 8; }
+
+/* packing */
+.d14-case-top { position: absolute; inset: 0; width: 100%; height: 100%; }
+.d14-slot {
+  position: absolute; border-radius: 1.4cqw;
+  outline: .3cqw dashed rgba(90, 60, 40, .0); outline-offset: -.3cqw;
+}
+.d14-slot.show { outline-color: rgba(90, 60, 40, .45); }
+.d14-slot.near { background: rgba(255, 255, 255, .35); outline-color: #5f8a5a; }
+.d14-slot.filled { outline-color: transparent; background: none; }
+.d14-item { position: absolute; z-index: 2; }
+.d14-item svg { display: block; overflow: visible; }
+.d14-item.lifted { z-index: 6; filter: drop-shadow(0 1.2cqw 1cqw rgba(60, 30, 20, .3)); }
+.d14-item.packed { z-index: 1; }
+.d14-env { z-index: 7; cursor: grab; }
+.d14-tag {
+  position: absolute; z-index: 9; pointer-events: none;
+  padding: .3cqw .9cqw; border-radius: .8cqw;
+  background: #fbf5ea; box-shadow: 0 0 0 2px #d8c4a2;
+  font-family: var(--hand); font-size: 1.8cqw; color: var(--ink); white-space: nowrap;
+}
+
+/* the letter, read big */
+.d14-readcard {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw;
+  background: rgba(40, 28, 20, .45);
+}
+.d14-letter {
+  width: 56%; padding: 3cqw 4cqw; border-radius: .6cqw;
+  background: #fbf3e2; box-shadow: 0 .6cqw 2cqw rgba(0, 0, 0, .3);
+  background-image: repeating-linear-gradient(transparent 0 3.3cqw, rgba(120, 150, 180, .25) 3.3cqw 3.45cqw);
+  font-family: var(--hand); font-size: 2.6cqw; line-height: 3.45cqw; color: #3a2c24;
+  rotate: -1.2deg;
+}
+.d14-letter p { margin: 0 0 1cqw; }
+.d14-btn {
+  font-family: var(--hand); font-size: 2.2cqw; padding: .6cqw 2.2cqw;
+  border: 0; border-radius: 99px; background: var(--forest); color: #fbf7ee; cursor: pointer;
+  box-shadow: 0 .3cqw 0 var(--forest-dark);
+}
+.d14-btn:hover { filter: brightness(1.1); }
+
+/* the room */
+.d14-plant { transform-origin: 50% 98%; }
+
+/* the box lid close up */
+.d14-shade {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5cqw;
+  background: rgba(40, 28, 20, .55);
+}
+.d14-lid { position: relative; height: 82%; aspect-ratio: 669 / 594; border-radius: 1cqw; overflow: hidden;
+  box-shadow: 0 .6cqw 2cqw rgba(0, 0, 0, .35); background: #e7c9a6; }
+.d14-lidpic { inset: 0; width: 100%; height: 100%; }
+.d14-hole, .d14-tile { position: absolute; inset: 0; pointer-events: none; }
+.d14-hole {
+  background: radial-gradient(ellipse at 50% 35%, #d8bf95 30%, #a98b62 100%);
+}
+.d14-tile {
+  background: url(../assets/advent/door14/lid.png) 0 0 / 100% 100% no-repeat;
+}
+.d14-tile.down { transform: translateY(1.2%) scale(.86); filter: brightness(.8) saturate(1.05); }
+.d14-hole.gone, .d14-tile.gone { display: none; }
+.d14-inside { position: absolute; inset: 0; }
+.d14-inside svg { position: absolute; inset: 0; }
+.d14-found { pointer-events: auto; cursor: pointer; filter: drop-shadow(0 .4cqw .5cqw rgba(0, 0, 0, .3));
+}
+.d14-keys { left: 16%; top: 22%; width: 34%; rotate: -8deg; }
+.d14-pb { left: 50%; top: 24%; width: 34%; rotate: 10deg; }
+.d14-found.taken { display: none; }
+
+/* outside, waiting */
+.d14-stage.outside { background: linear-gradient(#dfe6ea 0 70%, #f4f3f0 70%); }
+.d14-her { left: 40%; bottom: 4%; height: 84%; translate: -50% 0; z-index: 3; }
+.d14-her.shocked { height: 86%; }
+.d14-him {
+  left: 58%; bottom: 30%; height: 50%; translate: -50% 0; z-index: 2;
+  opacity: 0;
+}
+
+.d14-gust { height: 90%; }
+.d14-pair { height: 94%; }
+
+/* falling snow */
+.d14-snow { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.d14-snow i {
+  position: absolute; top: -3%; width: calc(1cqw * var(--s)); aspect-ratio: 1; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 .3cqw rgba(140, 160, 180, .6);
+  animation: d14fall steps(18) infinite;
+}
+@keyframes d14fall { to { transform: translate(var(--d), 66cqw); } }
