@@ -1,6 +1,6 @@
 """Build door 18's art (the Stardew fishing door) from the pictures Melka supplied.
 
-usage: python tools/make_door18_art.py <folder with 1.png ... 11.png>
+usage (door 1 now; the art folder keeps its door18 name): python tools/make_door18_art.py <folder with 1.png ... 11.png>
 
 1 Melka portrait (used as is), 2 cranberry sauce, 3 Parky, 4 Habbi, 6 broken glasses,
 7 carp, 8 christmas hat, 9 river, 10 letter, 11 sweater + car.

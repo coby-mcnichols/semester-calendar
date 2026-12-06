@@ -1,6 +1,6 @@
-/* Day 1: hangman. Eight wrong guesses: head, body, arm, arm, leg, leg, foot, foot. */
-Advent.day(1, {
-  title: 'Day 1 · Hangman',
+/* Day 18: hangman. Eight wrong guesses: head, body, arm, arm, leg, leg, foot, foot. */
+Advent.day(18, {
+  title: 'Day 18 · Hangman',
   mount(root, A) {
     const ANSWER = 'DECEMBER IS HERE';
     const LETTERS = new Set(ANSWER.replace(/ /g, ''));

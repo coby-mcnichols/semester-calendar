@@ -1,9 +1,9 @@
-/* Day 18: a Stardew-style riverside. Melka, Parky and Habbi explain the shopping list,
+/* Day 1: a Stardew-style riverside. Melka, Parky and Habbi explain the shopping list,
    then Coby fishes it up. Hold to wind up a cast and let go to throw; click when the "!"
    shows to hook; then hold to lift the green bar and keep the fish inside it until the
    catch meter fills. Lose it and the same thing bites again on the next cast. */
-Advent.day(18, {
-  title: 'Day 18 · Gone Fishing',
+Advent.day(1, {
+  title: 'Day 1 · Gone Fishing',
   wide: true,
   mount(root, A) {
     const ART = 'assets/advent/door18/';
