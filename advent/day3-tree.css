@@ -1,0 +1,242 @@
+/* Day 3: decorate the tree. Everything is sized in cqw of the stage. */
+.dt {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1200 / 720;
+  border-radius: 12px;
+  overflow: hidden;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  font-family: 'Pixelify Sans', monospace;
+  color: #3f1a07;
+}
+.dt .hidden { display: none !important; }
+.dt img { image-rendering: pixelated; }
+
+/* ---------- the room ---------- */
+.dt-room {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#5a3418 0 0) 0 82% / 100% .8cqw no-repeat,
+    repeating-linear-gradient(90deg, #8a5a32 0 11cqw, #7a4c28 11cqw 11.3cqw) 0 100% / 100% 18% no-repeat,
+    repeating-linear-gradient(90deg, #1f4a3a 0 2.2cqw, #24533f 2.2cqw 4.4cqw);
+}
+.dt-window {
+  position: absolute;
+  left: 3cqw; top: 5cqw;
+  width: 10cqw; height: 13cqw;
+  background:
+    radial-gradient(circle, #fff 0 .25cqw, transparent .3cqw) 0 0 / 2.6cqw 2.4cqw,
+    radial-gradient(circle, #fff 0 .18cqw, transparent .22cqw) 1.3cqw 1.1cqw / 2.6cqw 2.4cqw,
+    linear-gradient(#0f1c3d, #2c4a7c);
+  border: .8cqw solid #e9d8b4;
+  box-shadow: 0 0 0 .3cqw #5a3418, inset 0 0 0 .3cqw #5a3418;
+  animation: dt-snow 9s linear infinite;
+}
+.dt-window::before, .dt-window::after {
+  content: '';
+  position: absolute;
+  background: #e9d8b4;
+}
+.dt-window::before { left: 50%; top: 0; bottom: 0; width: .5cqw; transform: translateX(-50%); }
+.dt-window::after { top: 50%; left: 0; right: 0; height: .5cqw; transform: translateY(-50%); }
+@keyframes dt-snow { to { background-position: 0 4.8cqw, 1.3cqw 5.9cqw, 0 0; } }
+.dt-rug {
+  position: absolute;
+  left: 13cqw; bottom: 1.4cqw;
+  width: 38cqw; height: 6cqw;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #b23a31 0 55%, #e8c07a 56% 62%, #8e2a24 63%);
+  box-shadow: 0 .4cqw 0 rgba(0,0,0,.25);
+}
+
+/* ---------- the tree ---------- */
+.dt-tree {
+  position: absolute;
+  left: 14cqw; top: 6.5cqw;
+  width: 36cqw; height: 50cqw;
+}
+.dt-tree canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  image-rendering: pixelated;
+}
+.dt-empty {
+  position: absolute;
+  inset: 8cqw 6cqw 4cqw;
+  display: grid;
+  place-items: center;
+  border: .35cqw dashed rgba(255,255,255,.35);
+  border-radius: 1.5cqw;
+  color: rgba(255,255,255,.7);
+  font-size: 2.4cqw;
+}
+.dt-topper {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 1cqw rgba(255, 220, 120, .7));
+  animation: dt-pop .35s ease-out;
+}
+.dt-topper-star { width: 7cqw; top: -4.4cqw; }
+.dt-topper-angel { width: 7.4cqw; top: -6cqw; }
+.dt-hung { position: absolute; inset: 0; }
+
+/* ---------- the picker ---------- */
+.dt-pick {
+  position: absolute;
+  left: 56cqw; right: 3cqw; top: 4cqw; bottom: 5cqw;
+  display: flex;
+  flex-direction: column;
+  padding: 2cqw 2.4cqw;
+  background: #f6cd85;
+  border: .5cqw solid #5b2b0a;
+  border-radius: .7cqw;
+  box-shadow: inset 0 0 0 .4cqw #dc7b05, inset 0 0 0 .75cqw #f9dca0, 0 .5cqw 0 rgba(0,0,0,.25);
+  transition: transform .35s ease-in, opacity .35s;
+}
+.dt-pick.gone { transform: translateX(110%); opacity: 0; }
+.dt-stepno { font-size: 1.6cqw; opacity: .7; }
+.dt-pick h3 { margin: .2cqw 0 1.6cqw; font-size: 3.2cqw; font-weight: 700; }
+.dt-opts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4cqw;
+  min-height: 0;
+}
+.dt-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .8cqw;
+  min-height: 0;
+  padding: 1cqw;
+  font: inherit;
+  font-size: 1.9cqw;
+  color: inherit;
+  background: #fbe3b5;
+  border: .35cqw solid #b06a1c;
+  border-radius: .7cqw;
+  cursor: pointer;
+  transition: transform .12s;
+}
+.dt-opt:hover { transform: translateY(-.3cqw); }
+.dt-opt.on { background: #fff3d6; border-color: #3f8a4a; box-shadow: 0 0 0 .35cqw #3f8a4a; }
+.dt-opt img { min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; flex: 1; }
+.dt-opts-tree .dt-opt img { max-height: 22cqw; }
+.dt-opts-tinsel .dt-opt img, .dt-opts-lights .dt-opt img { max-height: 6cqw; }
+.dt-opts-lights { grid-template-columns: 1fr; }
+.dt-opts-topper .dt-opt img { max-height: 11cqw; }
+.dt-btn, .dt-done {
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: #3f8a4a;
+  border: .35cqw solid #1f4a26;
+  border-radius: .7cqw;
+  box-shadow: 0 .4cqw 0 #1f4a26;
+  cursor: pointer;
+}
+.dt-btn { margin-top: 1.6cqw; align-self: flex-end; padding: .8cqw 2.4cqw; font-size: 2.2cqw; }
+.dt-btn:disabled { opacity: .4; cursor: default; }
+.dt-btn:not(:disabled):active, .dt-done:active { transform: translateY(.3cqw); box-shadow: 0 .1cqw 0 #1f4a26; }
+
+/* ---------- the box, the caption, the done button ---------- */
+.dt-box {
+  position: absolute;
+  right: 3cqw; bottom: 2cqw;
+  width: 15cqw;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  animation: dt-pop .4s ease-out;
+}
+.dt-box img { display: block; width: 100%; transition: transform .12s; }
+.dt-box:hover img { transform: translateY(-.4cqw) rotate(-2deg); }
+.dt-left {
+  position: absolute;
+  left: 50%; bottom: -.4cqw;
+  transform: translateX(-50%);
+  padding: .1cqw 1cqw;
+  white-space: nowrap;
+  font-size: 1.5cqw;
+  color: #fff;
+  background: rgba(40, 20, 8, .75);
+  border-radius: 1cqw;
+}
+.dt-done {
+  position: absolute;
+  right: 3.5cqw; bottom: 4cqw;
+  padding: 1.4cqw 3.4cqw;
+  font-size: 3.6cqw;
+  background: #c8443a;
+  border-color: #6e1c16;
+  box-shadow: 0 .5cqw 0 #6e1c16;
+  animation: dt-pop .4s ease-out, dt-bob 1.4s ease-in-out .4s infinite;
+}
+.dt-caption {
+  position: absolute;
+  left: 58cqw; right: 3cqw; top: 3cqw;
+  padding: 1.2cqw 1.8cqw;
+  text-align: center;
+  background: #f6cd85;
+  border: .45cqw solid #5b2b0a;
+  border-radius: .7cqw;
+  box-shadow: inset 0 0 0 .35cqw #f9dca0, 0 .4cqw 0 rgba(0,0,0,.25);
+}
+.dt-caption.pop { animation: dt-pop .3s ease-out; }
+.dt-caption b { display: block; font-size: 3.4cqw; }
+.dt-caption span { font-size: 2cqw; }
+.dt-hint {
+  position: absolute;
+  left: 56cqw; right: 3cqw; bottom: 17cqw;
+  text-align: center;
+  font-size: 2.2cqw;
+  color: #fff;
+  text-shadow: 0 .2cqw 0 rgba(0,0,0,.6);
+  pointer-events: none;
+}
+
+/* ---------- ornaments ---------- */
+.dt-orn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  -webkit-user-drag: none;
+}
+.dt-loose {
+  left: 77%; top: 44%;
+  width: 11cqw;
+  cursor: grab;
+  filter: drop-shadow(0 .5cqw .4cqw rgba(0,0,0,.4));
+  animation: dt-pop .35s ease-out, dt-float 2.4s ease-in-out .35s infinite;
+  transition: left .3s, top .3s, width .2s;
+}
+.dt-drag {
+  width: 5.4cqw;
+  z-index: 5;
+  cursor: grabbing;
+  filter: drop-shadow(0 .6cqw .4cqw rgba(0,0,0,.45));
+  transition: width .15s;
+}
+.dt-on {
+  width: 5cqw;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 .3cqw .2cqw rgba(0,0,0,.35));
+  animation: dt-swing 3s ease-in-out infinite;
+}
+.dt-finale .dt-on { animation-duration: 1s; }
+
+@keyframes dt-pop { from { opacity: 0; scale: .6; } }
+@keyframes dt-float { 50% { translate: 0 -.8cqw; } }
+@keyframes dt-bob { 50% { translate: 0 -.5cqw; } }
+@keyframes dt-swing {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-4deg); }
+  50% { transform: translate(-50%, -50%) rotate(4deg); }
+}
