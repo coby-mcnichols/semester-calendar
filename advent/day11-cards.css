@@ -1,0 +1,38 @@
+/* Day 11: Christmas card making, in the look of the butterfly colouring screen */
+.cards11 {
+  background: #c6f7f4; border-radius: 18px; padding: 14px 16px 18px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.c11-count { font: 400 20px var(--hand); color: #2e1065; }
+.c11-card {
+  width: min(460px, 100%); aspect-ratio: 1; display: block;
+  border: 5px solid #2e1065; border-radius: 3px; background: #fff;
+  touch-action: none; cursor: grab;
+  box-shadow: 0 4px 0 rgba(46,16,101,.12);
+}
+.c11-card.dragging { cursor: grabbing; }
+.c11-hint { font: 400 19px var(--hand); color: #2e1065; text-align: center; }
+.c11-swatches { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 560px; }
+.c11-swatch {
+  width: 64px; height: 64px; border-radius: 50%; cursor: pointer;
+  border: 7px solid #16b35a; background-size: 220%; background-position: center;
+  transition: transform .15s ease;
+}
+.c11-swatch.ticket { background-size: 260%; }
+.c11-swatch:hover { transform: scale(1.08) rotate(-4deg); }
+.c11-swatch:active { transform: scale(.94); }
+.c11-tools { display: flex; gap: 40px; margin-top: 2px; }
+.c11-round {
+  width: 70px; height: 70px; border-radius: 50%; cursor: pointer;
+  font: 400 34px var(--hand); line-height: 1;
+  background: #dff9f8; color: #9bb4cc; border: 4px solid #9bb4cc;
+}
+.c11-undo { color: #2e1065; border-color: #2e1065; background: #fff; }
+.c11-next:hover, .c11-undo:hover { transform: scale(1.06); }
+
+.cards11.finale { padding: 26px 16px; gap: 22px; }
+.c11-row { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+.c11-row img {
+  width: min(250px, 28vw); aspect-ratio: 1; border: 4px solid #2e1065; background: #fff;
+  transform: rotate(var(--tilt)); box-shadow: 0 8px 18px rgba(46,16,101,.2);
+}
