@@ -1,0 +1,43 @@
+/* Day 9: the snowman. Reuses door 2's stage, cats and dialogue box (.village, .vcat, .vbox). */
+.snowday .vcat { bottom: 19.5%; width: 18%; }
+.snowday .vcat.habbi { left: 108%; width: 17%; }
+/* a shorter box than door 2's, so the cats stand above it */
+.snowday .vbox { height: 17%; bottom: 2%; }
+.snowday .vinner { padding: 1.2cqw 2.4cqw; }
+.snowday .vtext { font-size: 2.1cqw; }
+.snowday .vcat img { transition: none; }
+.snowday .vcat.bob img { animation: s9bob .22s ease; }
+@keyframes s9bob { 0%, 100% { scale: 1 1; } 50% { scale: 1.03 .96; } }
+.snowday .vcat.hit img { animation: s9hit .35s ease; }
+@keyframes s9hit { 0%, 100% { rotate: 0deg; } 25% { rotate: -7deg; } 60% { rotate: 5deg; } }
+
+.s9man {
+  position: absolute; left: 19%; bottom: 15.5%; width: 23%;
+  z-index: 2; pointer-events: none;
+  aspect-ratio: 639 / 866;
+}
+.s9man img {
+  position: absolute; bottom: 0; left: 50%; translate: -50% 0;
+  filter: drop-shadow(0 1cqw .8cqw rgba(20,10,30,.4));
+}
+.s9man .whole { width: 100%; }
+/* the headless body is drawn at the same scale, so it lines up with the whole one */
+.s9man .headless { width: calc(536 / 639 * 100%); left: 52%; visibility: hidden; }
+.s9man.popped .whole { visibility: hidden; }
+.s9man.popped .headless { visibility: visible; animation: s9wobble .5s ease; }
+@keyframes s9wobble { 0%, 100% { rotate: 0deg; } 30% { rotate: -4deg; } 65% { rotate: 3deg; } }
+
+.s9ball, .s9fx { position: absolute; pointer-events: none; z-index: 8; }
+.s9ball { width: 4.2cqw; translate: -50% -50%; filter: drop-shadow(0 .4cqw .3cqw rgba(20,10,30,.35)); }
+.s9ball.held { width: 3.2cqw; z-index: 5; }
+.s9fx {
+  border-radius: 50%; translate: -50% -50%;
+  background: radial-gradient(circle at 38% 35%, #fff 0 45%, #dfe6f5 75%, #b9c3dc);
+}
+
+.s9laugh {
+  position: absolute; z-index: 9; pointer-events: none; translate: -50% 0;
+  font: 900 2.6cqw "Nunito", sans-serif; color: #fff; white-space: nowrap;
+  -webkit-text-stroke: .3cqw #2f2f2f; paint-order: stroke fill;
+}
+.s9heart { position: absolute; z-index: 9; pointer-events: none; font-size: 3.4cqw; translate: -50% 0; }
