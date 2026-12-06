@@ -99,8 +99,7 @@ Advent.day(3, {
     const boxImg = A.el('img');
     boxImg.src = ART + 'box.png';
     boxImg.alt = '';
-    const left = A.el('span', 'dt-left');
-    box.append(boxImg, left);
+    box.append(boxImg);
     const caption = A.el('div', 'dt-caption hidden');
     const capPlace = A.el('b');
     const capWhat = A.el('span');
@@ -155,7 +154,6 @@ Advent.day(3, {
       setTimeout(() => {
         pick.classList.add('hidden');
         box.classList.remove('hidden');
-        updateLeft();
         say('Open the box for an ornament!');
       }, 350);
     });
@@ -262,8 +260,9 @@ Advent.day(3, {
       g.drawImage(t, r.x, r.y, r.w, r.h);
       // everything else only lands on the tree itself, so it reads as wrapped round it
       g.globalCompositeOperation = 'source-atop';
-      if (choice.tinsel) drawTinsel();
+      // lights first, so the tinsel drapes over the wire
       drawLights(now);
+      if (choice.tinsel) drawTinsel();
       g.globalCompositeOperation = 'source-over';
     }
 
@@ -334,10 +333,6 @@ Advent.day(3, {
       hint.classList.toggle('hidden', !s);
     }
 
-    function updateLeft() {
-      left.textContent = (ORNAMENTS.length - drawn) + ' left';
-    }
-
     // stage-relative position, in % of stage width/height
     function stagePos(e) {
       const r = stage.getBoundingClientRect();
@@ -350,7 +345,6 @@ Advent.day(3, {
         return;
       }
       const o = ORNAMENTS[drawn++];
-      updateLeft();
       const el = A.el('img', 'dt-orn dt-loose');
       el.src = ART + 'orn-' + o.id + '.png';
       el.alt = o.place + ': ' + o.what;

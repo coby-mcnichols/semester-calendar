@@ -56,8 +56,8 @@
 /* ---------- the tree ---------- */
 .dt-tree {
   position: absolute;
-  left: 14cqw; top: 6.5cqw;
-  width: 36cqw; height: 50cqw;
+  left: 13.3cqw; top: 6.2cqw;
+  width: 37.4cqw; height: 52cqw;
 }
 .dt-tree canvas {
   position: absolute;
@@ -160,17 +160,6 @@
 }
 .dt-box img { display: block; width: 100%; transition: transform .12s; }
 .dt-box:hover img { transform: translateY(-.4cqw) rotate(-2deg); }
-.dt-left {
-  position: absolute;
-  left: 50%; bottom: -.4cqw;
-  transform: translateX(-50%);
-  padding: .1cqw 1cqw;
-  white-space: nowrap;
-  font-size: 1.5cqw;
-  color: #fff;
-  background: rgba(40, 20, 8, .75);
-  border-radius: 1cqw;
-}
 .dt-done {
   position: absolute;
   right: 3.5cqw; bottom: 4cqw;
@@ -219,14 +208,14 @@
   transition: left .3s, top .3s, width .2s;
 }
 .dt-drag {
-  width: 5.4cqw;
+  width: 5cqw;
   z-index: 5;
   cursor: grabbing;
   filter: drop-shadow(0 .6cqw .4cqw rgba(0,0,0,.45));
   transition: width .15s;
 }
 .dt-on {
-  width: 5cqw;
+  width: 4.6cqw;
   transform-origin: 50% 0;
   filter: drop-shadow(0 .3cqw .2cqw rgba(0,0,0,.35));
   animation: dt-swing 3s ease-in-out infinite;
