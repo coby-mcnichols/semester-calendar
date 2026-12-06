@@ -7,9 +7,9 @@ Advent.day(6, {
   mount(root, A) {
     const art = window.PIXEL_ART;
     const pal = Object.fromEntries(art.palette.map((p) => [p.key, p]));
-    const KEY = 'advent-pixel-v1';
-    const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
-    const done = new Set(saved);
+    // Every visit starts on a blank picture; clear what older versions saved.
+    localStorage.removeItem('advent-pixel-v1');
+    const done = new Set();
     const total = art.cols * art.rows;
 
     // Fit the grid to the panel: cells are 2/3 of the reference sheet's grid.
@@ -72,12 +72,6 @@ Advent.day(6, {
       }
     }
 
-    let saveTimer = 0;
-    function save() {
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => localStorage.setItem(KEY, JSON.stringify([...done])), 300);
-    }
-
     let finished = done.size === total;
     function paint(c) {
       if (!c || !c.classList.contains('pcell') || finished) return;
@@ -93,7 +87,6 @@ Advent.day(6, {
       c.classList.remove('target');
       c.style.background = pal[selected].hex;
       refresh();
-      save();
       if (byKey[selected].every((j) => done.has(j))) A.toast(pal[selected].name + ' all done!');
       if (fillWhite()) A.toast('Every colour done, so the white fills itself in!');
       checkFinished();
@@ -114,14 +107,12 @@ Advent.day(6, {
         c.style.background = pal['1'].hex;
       });
       refresh();
-      save();
       return true;
     }
 
     function checkFinished() {
       if (finished || done.size !== total) return;
       finished = true;
-      localStorage.setItem(KEY, JSON.stringify([...done]));
       setTimeout(() => {
         grid.style.gap = '0';
         A.celebrate(4200).then(A.close);
@@ -148,8 +139,6 @@ Advent.day(6, {
 
     if (finished) grid.style.gap = '0';
     refresh();
-    // Picks up a saved game where only the white was left.
-    if (!finished && fillWhite()) checkFinished();
-    return () => { document.removeEventListener('keydown', onKey); localStorage.setItem(KEY, JSON.stringify([...done])); };
+    return () => document.removeEventListener('keydown', onKey);
   },
 });

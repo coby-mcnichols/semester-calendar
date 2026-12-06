@@ -74,7 +74,19 @@
     body.innerHTML = '';
     panel.className = day.wide ? 'wide' : '';
     modal.classList.remove('hidden');
-    current = { n, cleanup: day.mount(body, api) || null };
+    // Each visit gets its own copy of the helpers. Once the player leaves, that copy goes
+    // quiet, so a game's late timers (confetti, "back to the calendar") can't reach into
+    // the next visit: every open starts the game fresh.
+    const visit = { n, cleanup: null };
+    const live = () => current === visit;
+    const own = {
+      ...api,
+      close() { if (live()) close(); },
+      celebrate(ms) { return live() ? celebrate(ms) : new Promise(() => {}); },
+      toast(msg) { if (live()) toast(msg); },
+    };
+    current = visit;
+    visit.cleanup = day.mount(body, own) || null;
   }
 
   function close() {
