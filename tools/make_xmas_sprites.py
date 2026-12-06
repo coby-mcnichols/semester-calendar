@@ -15,17 +15,17 @@ CANVAS = (440, 520)   # every pose is pasted bottom-centred on this
 BRIM = (0.36, 0.62)
 
 # pose: (head centre x, head top y) in the original sprite's pixels, hat width, tilt degrees
-# Parky's hat is mirrored (pompom on the left), so his tilts lean the other way.
+# Both hats are mirrored (pompom at the back of the head, away from the face), so tilts lean left.
 POSES = {
     'parky-neutral': (285, 90, 225, -10),
     'parky-open':    (285, 90, 225, -10),
     'parky-tilt':    (265, 96, 225, -8),
-    'habbi-neutral': (215, 62, 210, 10),
-    'habbi-open':    (210, 64, 210, 10),
-    'habbi-excited': (195, 64, 210, 8),
-    'habbi-tilt':    (215, 64, 210, 14),
-    'habbi-run1':    (245, 72, 195, 4),
-    'habbi-run2':    (245, 74, 195, 4),
+    'habbi-neutral': (245, 66, 210, -10),
+    'habbi-open':    (240, 68, 210, -10),
+    'habbi-excited': (228, 68, 210, -8),
+    'habbi-tilt':    (243, 68, 210, -12),
+    'habbi-run1':    (275, 74, 195, -4),
+    'habbi-run2':    (280, 48, 195, -4),   # head sits higher in this frame; keeps the hat still on it
 }
 
 
@@ -54,7 +54,7 @@ def main():
         ox = (CANVAS[0] - sprite.width) // 2
         oy = CANVAS[1] - sprite.height
         canvas.alpha_composite(sprite, (ox, oy))
-        r, rx, ry = hat(w, tilt, mirror=name.startswith('parky'))
+        r, rx, ry = hat(w, tilt, mirror=True)
         canvas.alpha_composite(r, (round(ox + hx - rx), round(oy + hy - ry)))
         canvas.save(OUT / f'{name}.png', optimize=True)
         print('wrote', name)
