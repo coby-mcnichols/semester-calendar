@@ -1,0 +1,138 @@
+/* Day 18: Stardew-style fishing by the river. */
+.sdv {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1200 / 628;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #2a8fc0;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+  font-family: 'Pixelify Sans', monospace;
+}
+.sdv .hidden { display: none !important; }
+.sdv canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* dialogue box */
+.sdv-box {
+  position: absolute;
+  left: 3%; right: 3%; bottom: 3.5%;
+  height: 44%;
+  display: flex;
+  gap: 1.6cqw;
+  padding: 1.4cqw 2.2cqw 1.4cqw 1.4cqw;
+  background: #f6cd85;
+  border: .5cqw solid #5b2b0a;
+  border-radius: .7cqw;
+  box-shadow: inset 0 0 0 .4cqw #dc7b05, inset 0 0 0 .75cqw #f9dca0, 0 .5cqw 0 rgba(0,0,0,.25);
+  color: #3f1a07;
+}
+.sdv-text { flex: 1; position: relative; padding-top: .4cqw; }
+.sdv-text p { margin: 0; font-size: 2.6cqw; line-height: 1.38; }
+.sdv-arrow {
+  position: absolute; right: .6cqw; bottom: 0;
+  font-size: 1.8cqw; color: #b8460c;
+  animation: sdvArrow .5s ease-in-out infinite alternate;
+}
+@keyframes sdvArrow { to { transform: translateY(.5cqw); } }
+.sdv-port {
+  height: 100%;
+  display: flex; flex-direction: column; align-items: center; gap: .5cqw;
+  border-right: .3cqw solid #c9762a;
+  padding-right: 1.8cqw;
+}
+.sdv-frame {
+  height: 80%;
+  aspect-ratio: 1;
+  background: #e8a865;
+  border: .4cqw solid #8a4513;
+  box-shadow: inset 0 0 0 .3cqw #c97a35;
+  display: flex; align-items: flex-end; justify-content: center;
+  overflow: hidden;
+}
+.sdv-frame img { width: 100%; height: 100%; object-fit: contain; }
+.sdv-frame img.pixel { image-rendering: pixelated; }
+.sdv-name {
+  background: #f9dca0;
+  border: .3cqw solid #8a4513;
+  border-radius: .4cqw;
+  padding: 0 1.4cqw;
+  font-size: 2cqw;
+  font-weight: 600;
+}
+
+/* Melka's shopping list */
+.sdv-list {
+  position: absolute; left: 1.6%; top: 3%;
+  padding: .8cqw 1.4cqw 1cqw;
+  background: #fcefd2;
+  border: .35cqw solid #8a4513;
+  border-radius: .6cqw;
+  box-shadow: inset 0 0 0 .25cqw #e8b86a;
+  color: #3f1a07;
+  font-size: 1.6cqw;
+}
+.sdv-list b { display: block; font-size: 1.8cqw; margin-bottom: .3cqw; }
+.sdv-list ul { margin: 0; padding: 0; }
+.sdv-list li { list-style: none; }
+.sdv-list li::before { content: '☐ '; }
+.sdv-list li.got { text-decoration: line-through; opacity: .6; }
+.sdv-list li.got::before { content: '☑ '; }
+
+.sdv-hint {
+  position: absolute; left: 50%; bottom: 4%;
+  transform: translateX(-50%);
+  padding: .5cqw 1.6cqw;
+  background: rgba(40, 20, 8, .78);
+  color: #fff6dc;
+  border-radius: 99px;
+  font-size: 1.6cqw;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* the finale */
+.sdv-hurray {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  gap: .3cqw;
+  pointer-events: none;
+}
+.sdv-hurray span {
+  display: inline-block;
+  font-size: 10cqw;
+  font-weight: 700;
+  color: #ffd84a;
+  -webkit-text-stroke: .35cqw #5b2b0a;
+  paint-order: stroke fill;
+  text-shadow: .5cqw .5cqw 0 #5b2b0a;
+  animation: sdvBounce .8s ease-in-out infinite;
+}
+@keyframes sdvBounce {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-4cqw) rotate(-4deg); }
+}
+.sdv-letter {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(30, 14, 4, .45);
+  cursor: default;
+}
+.sdv-letter img {
+  width: 84%;
+  image-rendering: pixelated;
+  box-shadow: 0 1.2cqw 3cqw rgba(0,0,0,.45);
+  animation: sdvLetter .6s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes sdvLetter { from { transform: translateY(30%) scale(.6); opacity: 0; } }
