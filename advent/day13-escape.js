@@ -16,7 +16,8 @@ Advent.day(13, {
       split: { num: 2, den: 7, fromLeft: false },
     };
     const GROUND = 450, LX1 = 100, LX2 = 700, LY = 250;
-    const C = { ink: '#3a2c24', dim: '#a09080', signal: '#c8443a', good: '#5f8a5a', faint: '#eadfca' };
+    const C = { ink: '#3a2c24', dim: '#a09080', signal: '#c8443a', good: '#3f8a5a', faint: '#eadfca', gold: '#e8b64a', snow: '#ffffff', ice: '#b9cde0' };
+    const BAUBLES = ['#c8443a', '#3f8a5a', '#e8b64a', '#c8443a', '#5b8fc9'];
     const points = (err, sigma) => Math.round(100 * Math.exp(-0.5 * (err / sigma) ** 2));
 
     let alive = true;
@@ -28,8 +29,8 @@ Advent.day(13, {
     function intro() {
       view.innerHTML = '';
       view.append(
-        A.el('div', 'lock', '🔒'),
-        A.el('div', 'note', 'Five tiny tests of instinct'),
+        A.el('div', 'lock', '🎄🔒🎄'),
+        A.el('div', 'note', 'Five tiny tests of Christmas instinct'),
       );
       const play = A.el('button', 'btn red', '▶  Play');
       play.type = 'button';
@@ -41,7 +42,7 @@ Advent.day(13, {
       view.innerHTML = '';
       const big = A.el('p', 'big', 'ESCAPE ROOM');
       const sub = A.el('h3', '', 'Get 70% to pass Santa’s Aptitude Test');
-      view.append(A.el('div', 'lock', '🎅🔒'), big, sub,
+      view.append(A.el('div', 'lock', '🎅🔒🦌'), big, sub,
         A.el('div', 'note', 'Count · Track · Angle · Tempo · Split'));
       const go = A.el('button', 'btn', 'Begin');
       go.type = 'button';
@@ -71,6 +72,32 @@ Advent.day(13, {
       g.textAlign = align || 'center';
       g.textBaseline = 'middle';
       g.fillText(s, x, y);
+    }
+    // a shiny Christmas bauble with a little gold cap
+    function bauble(x, y, r, col) {
+      g.fillStyle = C.gold;
+      g.fillRect(x - r * 0.35, y - r * 1.25, r * 0.7, r * 0.45);
+      g.fillStyle = col;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.65)';
+      g.beginPath(); g.arc(x - r * 0.35, y - r * 0.35, r * 0.3, 0, Math.PI * 2); g.fill();
+    }
+    function star(x, y, r, col) {
+      g.fillStyle = col;
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+        g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      }
+      g.closePath(); g.fill();
+    }
+    // a red-and-white candy-cane line
+    function cane(x1, y1, x2, y2, w) {
+      g.lineCap = 'round';
+      g.strokeStyle = C.signal; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      g.strokeStyle = '#fff'; g.lineWidth = w * 0.55; g.setLineDash([w * 0.9, w * 0.9]);
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      g.setLineDash([]); g.lineCap = 'butt';
     }
     function pos(e) {
       const r = canvas.getBoundingClientRect();
@@ -102,7 +129,7 @@ Advent.day(13, {
           if (p >= 650 || !alive) break;
           clear();
           g.globalAlpha = Math.max(0.3, 1 - p / 650 * 0.7);
-          text(n, 400, 250, 120);
+          text(n, 400, 250, 120, C.signal);
           g.globalAlpha = 1;
           await frame();
         }
@@ -112,12 +139,12 @@ Advent.day(13, {
 
     /* ---------- 1. count ---------- */
     async function testCount() {
-      stage('TEST 1 OF 5 · COUNT', 'Dots will flash for two seconds. How many were there?');
+      stage('TEST 1 OF 5 · COUNT', 'Baubles will flash for two seconds. How many were there?');
       text('ready when you are', 400, 250, 30, C.dim);
       await button('Start');
       await countdown();
-      const drawDots = (col) => { g.fillStyle = col; for (const [x, y] of P.count.dots) { g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill(); } };
-      drawDots(C.ink);
+      const drawDots = () => { P.count.dots.forEach(([x, y], i) => bauble(x, y, 6, BAUBLES[i % BAUBLES.length])); };
+      drawDots();
       await wait(2000);
       clear();
       text('?', 400, 250, 120, C.faint);
@@ -133,23 +160,30 @@ Advent.day(13, {
         inp.focus();
       });
       const err = Math.abs(guess - P.count.n) / P.count.n;
-      clear(); drawDots(C.ink);
+      clear(); drawDots();
       // the answer, on a card over the dots
       g.fillStyle = 'rgba(251,247,238,.92)';
       g.beginPath(); g.roundRect(250, 195, 300, 110, 18); g.fill();
-      text(P.count.n + ' dots', 400, 235, 48, C.good);
+      text(P.count.n + ' baubles', 400, 235, 48, C.good);
       text('you said ' + guess, 400, 280, 26, C.signal);
-      return { name: 'Count', pts: points(err, 0.2), human: 'There were ' + P.count.n + ' dots. You said ' + guess + '.' };
+      return { name: 'Count', pts: points(err, 0.2), human: 'There were ' + P.count.n + ' baubles. You said ' + guess + '.' };
     }
 
     /* ---------- 2. track ---------- */
     async function testTrack() {
-      stage('TEST 2 OF 5 · TRACK', 'Watch the ball. It vanishes mid-flight. Click where it will land.');
+      stage('TEST 2 OF 5 · TRACK', 'Watch the bauble. It vanishes mid-flight. Click where it will land.');
       const t = P.track;
       const at = (s) => ({ x: t.x0 + t.vx * s, y: GROUND - t.vy * s + 0.5 * t.g * s * s });
-      const groundLine = () => { g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(24, GROUND); g.lineTo(776, GROUND); g.stroke(); };
-      const ball = (p, col) => { g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y - 10, 10, 0, Math.PI * 2); g.fill(); };
-      clear(); groundLine(); ball(at(0), C.ink);
+      // a snowbank for the ground, with its top edge exactly on GROUND
+      const groundLine = () => {
+        g.fillStyle = '#e2edf7';
+        g.beginPath(); g.moveTo(0, 500); g.lineTo(0, GROUND); g.lineTo(800, GROUND); g.lineTo(800, 500); g.closePath(); g.fill();
+        g.strokeStyle = C.ice; g.lineWidth = 3; g.beginPath(); g.moveTo(0, GROUND); g.lineTo(800, GROUND); g.stroke();
+        g.fillStyle = '#fff';
+        for (let x = 40; x < 800; x += 90) { g.beginPath(); g.arc(x, GROUND + 26, 4, 0, Math.PI * 2); g.fill(); }
+      };
+      const ball = (p, col) => bauble(p.x, p.y - 11, 11, col);
+      clear(); groundLine(); ball(at(0), C.signal);
       await button('Launch');
       const shown = 0.45 * t.T * 1000, t0 = performance.now();
       for (;;) {
@@ -159,7 +193,7 @@ Advent.day(13, {
         g.setLineDash([3, 7]); g.strokeStyle = C.dim; g.lineWidth = 2; g.beginPath();
         for (let s = 0; s <= ms / 1000; s += 0.01) { const p = at(s); s === 0 ? g.moveTo(p.x, p.y - 10) : g.lineTo(p.x, p.y - 10); }
         g.stroke(); g.setLineDash([]);
-        ball(at(ms / 1000), C.ink);
+        ball(at(ms / 1000), C.signal);
         await frame();
       }
       clear(); groundLine();
@@ -167,7 +201,7 @@ Advent.day(13, {
         const offMove = listen(canvas, 'pointermove', (e) => {
           const p = pos(e);
           clear(); groundLine();
-          g.strokeStyle = C.signal; g.lineWidth = 2; g.beginPath(); g.moveTo(p.x, GROUND - 26); g.lineTo(p.x, GROUND + 14); g.stroke();
+          cane(p.x, GROUND - 26, p.x, GROUND + 14, 5);
         });
         const offDown = listen(canvas, 'pointerdown', (e) => { offMove(); offDown(); res(pos(e).x); });
       });
@@ -176,7 +210,7 @@ Advent.day(13, {
       for (let s = 0; s <= t.T; s += 0.01) { const p = at(s); s === 0 ? g.moveTo(p.x, p.y - 10) : g.lineTo(p.x, p.y - 10); }
       g.stroke(); g.setLineDash([]);
       ball({ x: t.landingX, y: GROUND }, C.good);
-      g.strokeStyle = C.signal; g.lineWidth = 3; g.beginPath(); g.moveTo(x, GROUND - 26); g.lineTo(x, GROUND + 14); g.stroke();
+      cane(x, GROUND - 26, x, GROUND + 14, 6);
       const err = Math.abs(x - t.landingX);
       return { name: 'Track', pts: points(err, 60), human: 'You were ' + Math.round(err) + ' px ' + (x < t.landingX ? 'short' : 'long') + '.' };
     }
@@ -189,10 +223,11 @@ Advent.day(13, {
       const norm = (d) => ((d % 360) + 360) % 360;
       function draw(rel, showTarget) {
         clear();
-        // distracting tilted stripes
-        g.strokeStyle = C.faint; g.lineWidth = 10;
+        // distracting tilted stripes, in faint ribbon colours
+        g.lineWidth = 10;
         const n = dir(a.frame + 90), u = dir(a.frame);
-        for (const off of a.stripes) {
+        for (const [i, off] of a.stripes.entries()) {
+          g.strokeStyle = ['#f3d9d4', '#d9e9dc', '#f4e6c4'][i % 3];
           const ox = CX + n.x * off, oy = CY + n.y * off;
           g.beginPath(); g.moveTo(ox - u.x * 900, oy - u.y * 900); g.lineTo(ox + u.x * 900, oy + u.y * 900); g.stroke();
         }
@@ -208,10 +243,10 @@ Advent.day(13, {
           g.fillStyle = 'rgba(200,68,58,.12)';
           g.beginPath(); g.moveTo(CX, CY); g.arc(CX, CY, 60, -a.frame * D, -(a.frame + rel) * D, true); g.closePath(); g.fill();
           const h = dir(a.frame + rel);
-          g.strokeStyle = C.signal; g.lineWidth = 4; g.beginPath(); g.moveTo(CX, CY); g.lineTo(CX + h.x * R, CY + h.y * R); g.stroke();
-          g.fillStyle = '#fff'; g.beginPath(); g.arc(CX + h.x * R, CY + h.y * R, 14, 0, Math.PI * 2); g.fill(); g.stroke();
+          cane(CX, CY, CX + h.x * R, CY + h.y * R, 8);
+          bauble(CX + h.x * R, CY + h.y * R, 14, C.signal);
         }
-        g.fillStyle = C.ink; g.beginPath(); g.arc(CX, CY, 6, 0, Math.PI * 2); g.fill();
+        star(CX, CY, 13, C.gold);
       }
       let rel = 0;
       draw(rel);
@@ -236,24 +271,48 @@ Advent.day(13, {
       try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* no sound */ }
       const click = (hi) => {
         if (!audio) return;
-        const o = audio.createOscillator(), v = audio.createGain();
-        o.frequency.value = hi ? 1200 : 900;
-        v.gain.setValueAtTime(0.5, audio.currentTime);
-        v.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.12);
-        o.connect(v).connect(audio.destination);
-        o.start(); o.stop(audio.currentTime + 0.13);
+        // a little jingle bell: two bright partials, starting on the beat
+        const now = audio.currentTime;
+        for (const [f, vol] of [[hi ? 1568 : 1319, 0.35], [hi ? 3920 : 3297, 0.12]]) {
+          const o = audio.createOscillator(), v = audio.createGain();
+          o.type = 'sine';
+          o.frequency.value = f;
+          v.gain.setValueAtTime(vol, now);
+          v.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          o.connect(v).connect(audio.destination);
+          o.start(now); o.stop(now + 0.26);
+        }
       };
       let pulse = 0, label = '', taps = [];
       const draw = () => {
         clear();
-        const r = 70 + pulse * 40;
-        g.fillStyle = pulse > 0.05 ? 'rgba(200,68,58,' + (0.25 + pulse * 0.6) + ')' : '#efe5d0';
-        g.beginPath(); g.arc(400, 230, r, 0, Math.PI * 2); g.fill();
-        text(label, 400, 230, 54, C.ink);
-        for (let i = 0; i < 8; i++) {
-          g.fillStyle = i < taps.length ? C.signal : C.faint;
-          g.beginPath(); g.arc(400 - 7 * 26 / 2 + i * 26, 410, 8, 0, Math.PI * 2); g.fill();
-        }
+        // a jingle bell that swings and swells on each beat
+        const r = 70 + pulse * 30, cx = 400, cy = 230;
+        g.save();
+        g.translate(cx, cy - r);
+        g.rotate(Math.sin(pulse * Math.PI) * 0.18);
+        g.translate(-cx, -(cy - r));
+        // holly on top
+        g.fillStyle = C.good;
+        g.beginPath(); g.ellipse(cx - 22, cy - r - 6, 22, 10, -0.4, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(cx + 22, cy - r - 6, 22, 10, 0.4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = C.signal;
+        for (const dx of [-7, 7, 0]) { g.beginPath(); g.arc(cx + dx, cy - r - (dx ? 4 : 12), 7, 0, Math.PI * 2); g.fill(); }
+        // the bell
+        const grad = g.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
+        grad.addColorStop(0, pulse > 0.05 ? '#fff6cf' : '#fbeec4');
+        grad.addColorStop(1, pulse > 0.05 ? '#e0a020' : '#e8c46e');
+        g.fillStyle = grad;
+        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#b8862c'; g.lineWidth = 6; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(cx - r * 0.85, cy + r * 0.12); g.quadraticCurveTo(cx, cy + r * 0.32, cx + r * 0.85, cy + r * 0.12); g.stroke();
+        g.lineCap = 'butt';
+        g.fillStyle = '#6b4a1c';
+        g.beginPath(); g.arc(cx, cy + r * 0.55, r * 0.12, 0, Math.PI * 2); g.fill();
+        g.restore();
+        if (label.length > 2) text(label, cx, 360, 34, C.ink);   // "keep going" sits under the bell
+        else text(label, cx, cy - 12, 54, C.ink);
+        for (let i = 0; i < 8; i++) star(400 - 7 * 30 / 2 + i * 30, 430, 12, i < taps.length ? C.gold : C.faint);
       };
       label = '♪'; draw();
       await button('Start the beat');
@@ -287,7 +346,7 @@ Advent.day(13, {
       const err = intervals.reduce((s, v) => s + Math.abs(v - T), 0) / intervals.length;
       label = '';
       draw();
-      text('beat: ' + Math.round(T) + ' ms · yours: ' + Math.round(mean) + ' ms', 400, 230, 28, C.ink);
+      text('beat: ' + Math.round(T) + ' ms · yours: ' + Math.round(mean) + ' ms', 400, 362, 28, C.ink);
       return { name: 'Tempo', pts: points(err, 60), human: 'You were ' + (mean < T ? 'rushing' : 'dragging') + ', ' + Math.round(err) + ' ms off per beat.' };
     }
 
@@ -298,16 +357,20 @@ Advent.day(13, {
       stage('TEST 5 OF 5 · SPLIT', 'Mark the point ' + s.num + '/' + s.den + ' of the way from the ' + side + ' end. Letting go locks it in.');
       const base = () => {
         clear();
-        g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(LX1, LY); g.lineTo(LX2, LY); g.stroke();
-        for (const x of [LX1, LX2]) { g.beginPath(); g.moveTo(x, LY - 18); g.lineTo(x, LY + 18); g.stroke(); }
+        // a ribbon with a gold star at each end
+        g.lineCap = 'round';
+        g.strokeStyle = '#2f6b45'; g.lineWidth = 9; g.beginPath(); g.moveTo(LX1, LY); g.lineTo(LX2, LY); g.stroke();
+        g.strokeStyle = '#5fae78'; g.lineWidth = 3; g.beginPath(); g.moveTo(LX1, LY - 1); g.lineTo(LX2, LY - 1); g.stroke();
+        g.lineCap = 'butt';
+        for (const x of [LX1, LX2]) star(x, LY, 18, C.gold);
         text(s.num + '/' + s.den + ' from the ' + side + ' end', 400, 130, 30, C.dim);
         const startX = s.fromLeft ? LX1 : LX2;
         text('start', startX, LY + 42, 22, C.signal);
       };
       const mark = (x, col, lock) => {
         const from = s.fromLeft ? LX1 : LX2;
-        g.fillStyle = col; g.globalAlpha = 0.45; g.fillRect(Math.min(from, x), LY - 5, Math.abs(x - from), 10); g.globalAlpha = 1;
-        g.strokeStyle = col; g.lineWidth = lock ? 4 : 2; g.beginPath(); g.moveTo(x, LY - 30); g.lineTo(x, LY + 30); g.stroke();
+        g.fillStyle = C.gold; g.globalAlpha = 0.85; g.fillRect(Math.min(from, x), LY - 4, Math.abs(x - from), 8); g.globalAlpha = 1;
+        cane(x, LY - 32, x, LY + 32, lock ? 7 : 5);
       };
       base();
       const clamp = (x) => Math.max(LX1, Math.min(LX2, x));
@@ -319,6 +382,7 @@ Advent.day(13, {
       });
       base(); mark(x, C.signal, true);
       g.strokeStyle = C.good; g.lineWidth = 4; g.beginPath(); g.moveTo(target, LY - 40); g.lineTo(target, LY + 40); g.stroke();
+      star(target, LY - 50, 13, C.gold);
       const err = Math.abs(x - target) / (LX2 - LX1);
       return { name: 'Split', pts: points(err, 0.05), human: 'Off by ' + (err * 100).toFixed(1) + '% of the line.' };
     }
@@ -331,7 +395,7 @@ Advent.day(13, {
         if (!alive) return;
         results.push(r);
         instr.textContent = r.human;
-        const tag = A.el('div', 'score', r.pts + ' / 100');
+        const tag = A.el('div', 'score', '⭐ ' + r.pts + ' / 100 ⭐');
         controls.appendChild(tag);
         await button(results.length < 5 ? 'Next test' : 'See if you escaped', results.length < 5 ? '' : 'red');
         tag.remove();
@@ -345,7 +409,7 @@ Advent.day(13, {
       const passed = total >= PASS;
       view.innerHTML = '';
       view.append(
-        A.el('div', 'lock', passed ? '🔓' : '🔒'),
+        A.el('div', 'lock', passed ? '🎁🔓🎁' : '❄️🔒❄️'),
         A.el('p', 'big', total + '%'),
         A.el('h3', '', passed ? 'You escaped! Santa’s Aptitude Test: PASSED' : 'Still locked in… you need 70% to pass'),
       );

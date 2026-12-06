@@ -571,6 +571,12 @@ Advent.day(1, {
       if (caught) {
         const lift = Math.min(1, (T - caught.t) / 12);
         const iy = OY - 10 - 26 * lift;
+        // a soft glow so dark catches (the sweater) stand out from the tree behind
+        const glow = g.createRadialGradient(FEET_X + 3, iy - 10, 6, FEET_X + 3, iy - 10, 58);
+        glow.addColorStop(0, 'rgba(255,248,220,.85)');
+        glow.addColorStop(1, 'rgba(255,248,220,0)');
+        g.fillStyle = glow;
+        g.beginPath(); g.arc(FEET_X + 3, iy - 10, 58, 0, Math.PI * 2); g.fill();
         fitImage(img[caught.it.img], FEET_X + 3, iy - 10, 84);
         const bw = 300, bx = FEET_X - bw / 2, bt = OY - 180;
         rounded(bx, bt, bw, caught.len ? 86 : 64, 10, '#fcefd2', '#8a4513', 4);

@@ -310,13 +310,29 @@ html, body {
 .swatch.finished .chip::after { content: "✓"; }
 .progress { font-family: var(--hand); font-size: 22px; color: var(--ink-soft); }
 
-/* ---------- day 7: escape room ---------- */
+/* ---------- days 7, 13, 19: escape room ---------- */
 .escape { text-align: center; }
-.escape .lock { font-size: 64px; margin: 4px 0; }
+.escape .lock { font-size: 56px; margin: 4px 0; letter-spacing: 6px; }
 .escape h3 { font: 400 34px var(--hand); margin: 6px 0; color: var(--berry); }
-.escape .stage-wrap { position: relative; width: 100%; aspect-ratio: 8 / 5; margin: 8px auto 12px; }
-.escape canvas { width: 100%; height: 100%; display: block; border-radius: 14px; background: #fdfaf3; box-shadow: inset 0 0 0 3px #e9dcc2; touch-action: none; }
-.escape .step { font: 800 13px "Nunito", sans-serif; letter-spacing: .14em; color: var(--ink-soft); }
+.escape .stage-wrap {
+  position: relative; width: 100%; aspect-ratio: 8 / 5; margin: 26px auto 10px;
+  box-sizing: border-box; padding: 7px; border-radius: 20px;
+  background: repeating-linear-gradient(45deg, #c8443a 0 14px, #fff 14px 28px);
+  box-shadow: 0 6px 18px rgba(58,44,36,.18);
+}
+.escape .stage-wrap::before {
+  content: "🎀"; position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+  font-size: 40px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.15)); pointer-events: none;
+}
+.escape .stage-wrap::after {
+  content: "❄"; position: absolute; right: 18px; bottom: 12px; font-size: 22px; color: #b9cde0; pointer-events: none;
+}
+.escape canvas {
+  width: 100%; height: 100%; display: block; border-radius: 13px; touch-action: none;
+  background: radial-gradient(ellipse at 50% 35%, #fffdf7 0%, #fbf5e8 60%, #eef3f6 100%);
+}
+.escape .step { font: 800 13px "Nunito", sans-serif; letter-spacing: .14em; color: var(--forest); }
+.escape .step::before, .escape .step::after { content: " ❄ "; color: #9db8cf; }
 .escape .instr { font: 400 22px var(--hand); margin: 6px 0; min-height: 30px; }
 .escape input {
   font: 800 26px "Nunito", sans-serif; width: 140px; text-align: center;
@@ -325,8 +341,11 @@ html, body {
 .escape .score { font: 400 30px var(--hand); color: var(--forest); }
 .escape table { margin: 10px auto; border-collapse: collapse; font-size: 17px; }
 .escape td { padding: 6px 14px; border-bottom: 1px dashed #e2d5bb; text-align: left; }
-.escape td.pts { text-align: right; font-weight: 900; }
-.escape .big { font: 400 64px var(--hand); margin: 0; }
+.escape td.pts { text-align: right; font-weight: 900; color: var(--berry); }
+.escape .big {
+  font: 400 64px var(--hand); margin: 0; color: var(--berry);
+  text-shadow: 3px 3px 0 #f3d9d4;
+}
 
 /* ---------- day 2: Habbi's first Christmas ---------- */
 .village {

@@ -2,7 +2,7 @@
 Advent.day(18, {
   title: 'Day 18 · Hangman',
   mount(root, A) {
-    const ANSWER = 'DECEMBER IS HERE';
+    const ANSWER = 'I LOVE YOU FROM HEAD TO MISTLETOE';
     const LETTERS = new Set(ANSWER.replace(/ /g, ''));
     const MAX = 8;
     let guessed = new Set(), wrong = 0, over = false;
@@ -69,7 +69,7 @@ Advent.day(18, {
       render();
       if ([...LETTERS].every((c) => guessed.has(c))) {
         over = true;
-        msg.textContent = 'You got it! December is here!';
+        msg.textContent = 'You got it! I love you from head to mistletoe!';
         A.celebrate(3800).then(A.close);
       } else if (wrong >= MAX) {
         over = true;
