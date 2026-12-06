@@ -133,7 +133,8 @@ Advent.day(6, {
       if (!alive) return;
       await Promise.all(Object.values(SPRITES).map((im) => im.decode().catch(() => {})));
       const CELL = 14, CW = art.cols * CELL, CH = art.rows * CELL;
-      const frameW = Math.min(grid.offsetWidth, (innerHeight * 0.94 - 360) * CW / CH);
+      // Fit the frame and dials on screen, but never shrink them past usable (short phone screens scroll instead).
+      const frameW = Math.min(grid.offsetWidth, Math.max(300, (innerHeight * 0.94 - 360) * CW / CH));
 
       // Source 1: the finished pixel picture. Source 2: the painted cats on white.
       const pix = new Uint8ClampedArray(CW * CH * 4);
