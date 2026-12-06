@@ -115,8 +115,229 @@ Advent.day(6, {
       finished = true;
       setTimeout(() => {
         grid.style.gap = '0';
-        A.celebrate(4200).then(A.close);
+        setTimeout(startFocus, 1400);
       }, 1300);
+    }
+
+    /* ---------- part two: the picture melts into ink; three dials bring the real
+       Parky & Habbi into focus out of the pixels ---------- */
+    const SPRITES = {};
+    for (const n of ['parky', 'parky-blink', 'habbi', 'habbi-blink']) {
+      const im = new Image();
+      im.src = 'assets/advent/door6/' + n + '.png';
+      SPRITES[n] = im;
+    }
+    let raf = 0, alive = true, blinkTimer = 0;
+
+    async function startFocus() {
+      if (!alive) return;
+      await Promise.all(Object.values(SPRITES).map((im) => im.decode().catch(() => {})));
+      const CELL = 14, CW = art.cols * CELL, CH = art.rows * CELL;
+      const frameW = Math.min(grid.offsetWidth, (innerHeight * 0.94 - 360) * CW / CH);
+
+      // Source 1: the finished pixel picture. Source 2: the painted cats on white.
+      const pix = new Uint8ClampedArray(CW * CH * 4);
+      const rgb = {};
+      for (const p of art.palette) { const n = parseInt(p.hex.slice(1), 16); rgb[p.key] = [n >> 16, (n >> 8) & 255, n & 255]; }
+      for (let y = 0; y < CH; y++) {
+        const line = art.grid[(y / CELL) | 0];
+        for (let x = 0; x < CW; x++) {
+          const c = rgb[line[(x / CELL) | 0]], j = (y * CW + x) * 4;
+          pix[j] = c[0]; pix[j + 1] = c[1]; pix[j + 2] = c[2]; pix[j + 3] = 255;
+        }
+      }
+      const off = document.createElement('canvas');
+      off.width = CW; off.height = CH;
+      const og = off.getContext('2d');
+      og.fillStyle = '#fff'; og.fillRect(0, 0, CW, CH);
+      og.drawImage(SPRITES.parky, 0, 0, CW, CH);
+      og.drawImage(SPRITES.habbi, 0, 0, CW, CH);
+      const real = og.getImageData(0, 0, CW, CH).data;
+
+      // Two swirl fields a quarter-turn apart; mixing them by an angle rolls the swirl.
+      const N = CW * CH;
+      const F = [new Float32Array(N), new Float32Array(N), new Float32Array(N), new Float32Array(N)];
+      for (let y = 0, i = 0; y < CH; y++) {
+        for (let x = 0; x < CW; x++, i++) {
+          const a = y * 0.034 + Math.sin(x * 0.016) * 1.9, b = (x * 0.7 + y) * 0.026;
+          const c = x * 0.029 + Math.sin(y * 0.021) * 1.9, d = (x - y * 0.6) * 0.022;
+          F[0][i] = Math.sin(a) + 0.5 * Math.sin(b);
+          F[1][i] = Math.cos(a) + 0.5 * Math.cos(b);
+          F[2][i] = Math.cos(c) + 0.5 * Math.cos(d);
+          F[3][i] = -Math.sin(c) - 0.5 * Math.sin(d);
+        }
+      }
+
+      // Swap the grid for the focus frame, same picture to start with.
+      const focus = A.el('div', 'focus');
+      const frame = A.el('div', 'focus-frame');
+      frame.style.width = frameW + 'px';
+      const cv = A.el('canvas');
+      cv.width = CW; cv.height = CH;
+      const g = cv.getContext('2d');
+      const out = g.createImageData(CW, CH);
+      const cats = A.el('div', 'focus-cats');
+      for (const n of ['parky', 'habbi']) {
+        const a = SPRITES[n].cloneNode(); a.className = n + '-open'; a.alt = '';
+        const b = SPRITES[n + '-blink'].cloneNode(); b.className = 'blink ' + n + '-shut'; b.alt = '';
+        cats.append(a, b);
+      }
+      frame.append(cv, cats);
+      const dialsBox = A.el('div', 'dials');
+      const hint = A.el('p', 'focus-hint', 'Hmm… something is coming into view…');
+      focus.append(frame, dialsBox, hint);
+      wrap.replaceChildren(focus);
+
+      // ---------- dials ----------
+      const dialW = frameW * 0.94;
+      const dials = [0, 1, 2].map((k) => makeDial(k));
+      function makeDial(k) {
+        const box = A.el('div', 'dial');
+        box.style.width = dialW + 'px';
+        const c = A.el('canvas');
+        const dpr = devicePixelRatio || 1;
+        box.appendChild(c);
+        dialsBox.appendChild(box);
+        const h = 56;
+        c.width = dialW * dpr; c.height = h * dpr;
+        const dg = c.getContext('2d');
+        // a hand-drawn ruler: every tick wobbles a little, long ticks fall irregularly
+        let seed = 7 + k * 101;
+        const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        const ticks = [];
+        for (let i = -60; i <= 60; i++) {
+          const long = i === 0 || rnd() < 0.16;
+          ticks.push({ i, long, jx: (rnd() - 0.5) * 2, top: (long ? 12 : 18) + (rnd() - 0.5) * 3,
+            bot: (long ? 46 : 38) + (rnd() - 0.5) * 3, w: 2.4 + rnd() * 1.2 });
+        }
+        const d = { box, v: 0, target: (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.4), set: false };
+        d.draw = () => {
+          dg.setTransform(dpr, 0, 0, dpr, 0, 0);
+          dg.clearRect(0, 0, dialW, h);
+          dg.strokeStyle = '#17196a';
+          dg.lineCap = 'round';
+          dg.lineWidth = 3;
+          dg.beginPath(); dg.moveTo(0, h / 2); dg.lineTo(dialW, h / 2); dg.stroke();
+          const shift = d.v * dialW * 0.45, sp = 22;
+          for (const t of ticks) {
+            const x = dialW / 2 + t.i * sp + shift + t.jx;
+            if (x < -5 || x > dialW + 5) continue;
+            dg.lineWidth = t.i === 0 ? 4 : t.w;
+            dg.beginPath(); dg.moveTo(x, t.top); dg.lineTo(x + t.jx * 0.4, t.bot); dg.stroke();
+            if (t.i === 0) { dg.fillStyle = '#17196a'; dg.beginPath(); dg.arc(x, 7, 4, 0, Math.PI * 2); dg.fill(); }
+          }
+        };
+        d.draw();
+        let lastX = null;
+        box.addEventListener('pointerdown', (e) => {
+          if (d.set || !ready) return;
+          lastX = e.clientX; box.setPointerCapture(e.pointerId);
+        });
+        box.addEventListener('pointermove', (e) => {
+          if (lastX === null || d.set) return;
+          d.v = Math.max(-1, Math.min(1, d.v + (e.clientX - lastX) / (dialW * 0.45)));
+          lastX = e.clientX;
+          if (Math.abs(d.v) < 0.025) lock(d);
+          d.draw();
+        });
+        const up = () => { if (lastX !== null && Math.abs(d.v) < 0.06) lock(d); lastX = null; };
+        box.addEventListener('pointerup', up);
+        box.addEventListener('pointercancel', up);
+        return d;
+      }
+
+      function lock(d) {
+        if (d.set) return;
+        d.set = true;
+        const from = d.v, t0 = performance.now();
+        (function ease(now) {
+          const t = Math.min(1, (now - t0) / 160);
+          d.v = from * (1 - t); d.draw();
+          if (t < 1 && alive) requestAnimationFrame(ease);
+        })(t0);
+        d.box.classList.add('set');
+        const left = dials.filter((x) => !x.set).length;
+        hint.textContent = left ? (left === 2 ? 'That one’s set! Two to go…' : 'Nearly… one more!') : '';
+        if (!left) setTimeout(solved, 450);
+      }
+
+      // ---------- the picture ----------
+      const amt = (v) => { const e = Math.min(1, Math.abs(v) / 0.75); return e * e * (3 - 2 * e); };
+      const INK = [[93, 99, 172], [146, 146, 66], [250, 243, 120], [252, 252, 236]];
+      const NAVY = [23, 25, 106];
+      function render(now) {
+        const e1 = amt(dials[0].v), e2 = amt(dials[1].v), e3 = amt(dials[2].v);
+        const A1 = e1 * 30;
+        const ph = dials[0].v * 4 + now * 0.00035 * e1;
+        const cp = Math.cos(ph), sp = Math.sin(ph);
+        const b = 1 + e2 * (CELL - 1), pixel = b > 1.4;
+        const m = e2, t = e3;
+        const o = out.data;
+        for (let y = 0, i = 0; y < CH; y++) {
+          for (let x = 0; x < CW; x++, i++) {
+            let sx = x + A1 * (cp * F[0][i] + sp * F[1][i]);
+            let sy = y + A1 * (cp * F[2][i] + sp * F[3][i]);
+            if (pixel) { sx = (Math.floor(sx / b) + 0.5) * b; sy = (Math.floor(sy / b) + 0.5) * b; }
+            sx = sx < 0 ? 0 : sx >= CW ? CW - 1 : sx;
+            sy = sy < 0 ? 0 : sy >= CH ? CH - 1 : sy;
+            const j = ((sy | 0) * CW + (sx | 0)) * 4;
+            let r = real[j] + (pix[j] - real[j]) * m;
+            let gg = real[j + 1] + (pix[j + 1] - real[j + 1]) * m;
+            let bb = real[j + 2] + (pix[j + 2] - real[j + 2]) * m;
+            if (t > 0.01) {
+              // Florence-style ink: four flat washes, with hatching in the darks
+              const L = (0.3 * r + 0.59 * gg + 0.11 * bb) / 255 + (F[1][i] * 0.05);
+              let ink = L > 0.86 ? INK[3] : L > 0.6 ? INK[2] : L > 0.33 ? INK[1] : INK[0];
+              if (L < 0.33 && ((x + (y >> 1) + ((F[0][i] * 3) | 0)) % 6 === 0)) ink = NAVY;
+              r += (ink[0] - r) * t; gg += (ink[1] - gg) * t; bb += (ink[2] - bb) * t;
+            }
+            const k = i * 4;
+            o[k] = r; o[k + 1] = gg; o[k + 2] = bb; o[k + 3] = 255;
+          }
+        }
+        g.putImageData(out, 0, 0);
+      }
+
+      // The finished picture first, then it melts as the dials spin away from the line.
+      let ready = false;
+      render(0);
+      const t0 = performance.now();
+      (function loop(now) {
+        if (!alive) return;
+        const t = Math.min(1, (now - t0) / 2200);
+        if (!ready) {
+          const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          for (const d of dials) { d.v = d.target * e; d.draw(); }
+          if (t === 1) { ready = true; hint.textContent = 'Slide each dial until its dot meets the red line.'; }
+        }
+        render(now);
+        if (!dials.every((d) => d.set && d.v === 0)) raf = requestAnimationFrame(loop);
+        else render(now);
+      })(t0);
+
+      // ---------- in focus: the real cats, a blink, confetti ----------
+      function solved() {
+        if (!alive) return;
+        cats.classList.add('on');
+        setTimeout(() => blink('parky'), 1100);
+        setTimeout(() => blink('habbi'), 1450);
+        setTimeout(() => { blink('parky'); blink('habbi'); }, 2100);
+        setTimeout(() => { hint.textContent = 'Merry Christmas from Parky & Habbi!'; A.celebrate(5000); }, 2400);
+        const idle = () => {
+          blinkTimer = setTimeout(() => {
+            if (!alive) return;
+            const who = Math.random();
+            if (who < 0.4 || who > 0.85) blink('parky');
+            if (who >= 0.4) setTimeout(() => blink('habbi'), who > 0.85 ? 120 : 0);
+            idle();
+          }, 2200 + Math.random() * 3000);
+        };
+        setTimeout(idle, 3000);
+      }
+      function blink(who) {
+        cats.classList.add(who + '-shut');
+        setTimeout(() => cats.classList.remove(who + '-shut'), 170);
+      }
     }
 
     // Click or drag to paint.
@@ -139,6 +360,11 @@ Advent.day(6, {
 
     if (finished) grid.style.gap = '0';
     refresh();
-    return () => document.removeEventListener('keydown', onKey);
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      clearTimeout(blinkTimer);
+      document.removeEventListener('keydown', onKey);
+    };
   },
 });

@@ -310,6 +310,38 @@ html, body {
 .swatch.finished .chip::after { content: "✓"; }
 .progress { font-family: var(--hand); font-size: 22px; color: var(--ink-soft); }
 
+/* day 6, part two: line up the dials to bring the pixels into focus */
+.focus { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.focus-frame {
+  position: relative; aspect-ratio: 44 / 30; background: #fff;
+  border: 3px solid #17196a; border-radius: 2px;
+  box-shadow: 0 0 0 1px #17196a, 0 6px 18px rgba(23,25,106,.18);
+}
+.focus-frame canvas, .focus-frame img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.focus-frame canvas { image-rendering: pixelated; }
+.focus-cats { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; }
+.focus-cats.on { opacity: 1; }
+.focus-cats .blink { visibility: hidden; }
+.focus-cats.parky-shut .parky-open, .focus-cats.habbi-shut .habbi-open { visibility: hidden; }
+.focus-cats.parky-shut .parky-shut, .focus-cats.habbi-shut .habbi-shut { visibility: visible; }
+.dials { display: flex; flex-direction: column; gap: 12px; }
+.dial {
+  position: relative; height: 62px; box-sizing: border-box;
+  border: 3px solid #17196a; background: #eef0f1;
+  box-shadow: inset 6px 6px 0 #dbe6ea;
+  touch-action: none; user-select: none; cursor: grab;
+}
+.dial:active { cursor: grabbing; }
+.dial canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dial::after {
+  content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 5px;
+  transform: translateX(-50%); background: #e5231b;
+}
+.dial.set { cursor: default; }
+.dial.set::after { animation: dialset .5s ease; }
+@keyframes dialset { 40% { box-shadow: 0 0 0 5px rgba(229,35,27,.35); } }
+.focus-hint { font-family: var(--hand); font-size: 22px; color: var(--ink-soft); margin: 0; min-height: 1.3em; }
+
 /* ---------- days 7, 13, 19: escape room ---------- */
 .escape { text-align: center; }
 .escape .lock { font-size: 56px; margin: 4px 0; letter-spacing: 6px; }
