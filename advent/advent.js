@@ -13,7 +13,7 @@
   };
   const ART_W = 1600, ART_H = 2000, DOOR_R = 92;
   // Every door is titled "Day N", except these.
-  const TITLES = { 4: 'Coby’s Birthday', 12: 'Our Anniversary', 24: 'Christmas Eve' };
+  const TITLES = { 5: 'Coby’s Birthday', 12: 'Our Anniversary', 24: 'Christmas Eve' };
 
   const days = {};
   const $ = (id) => document.getElementById(id);

@@ -120,6 +120,11 @@ def grid_from(img):
             cy = round(sum(c[0] for c in cells) / len(cells))
             cx = round(sum(c[1] for c in cells) / len(cells))
             out[cy][cx] = "3"
+    # Parky (the left cat) is a black cat: her browns become black
+    for y in range(ROWS):
+        for x in range(22):
+            if out[y][x] in ("3", "4"):
+                out[y][x] = "2"
     return out
 
 

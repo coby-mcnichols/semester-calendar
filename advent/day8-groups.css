@@ -1,0 +1,75 @@
+/* Day 8: groups of four. */
+.grp { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.grp-intro { margin: 0; font-size: 18px; color: var(--ink-soft); }
+.grp-solved, .grp-board { width: 100%; max-width: 620px; display: grid; gap: 8px; }
+.grp-solved:empty { display: none; }
+.grp-board { grid-template-columns: repeat(4, 1fr); }
+.grp-board:empty { display: none; }
+
+.grp-tile {
+  height: 76px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: #ece1c8;
+  color: var(--ink);
+  font: 800 15px/1.15 "Nunito", sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  transition: background .12s, color .12s, transform .1s;
+}
+.grp-tile.long { font-size: 12px; }
+.grp-tile:active { transform: scale(.96); }
+.grp-tile.on { background: #5a4a40; color: #fbf7ee; }
+.grp-tile.hop { animation: grp-hop .3s ease-in-out; }
+.grp-tile.shake { animation: grp-shake .35s; }
+
+.grp-bar {
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 10px;
+  border-radius: 8px;
+  text-align: center;
+  color: var(--ink);
+  animation: grp-in .35s ease-out;
+}
+.grp-bar b { font: 900 16px "Nunito", sans-serif; text-transform: uppercase; }
+.grp-bar span { font-size: 15px; text-transform: uppercase; }
+.grp-bar.gold { background: #f0cf6c; }
+.grp-bar.green { background: #a9c47f; }
+.grp-bar.blue { background: #a9c3e3; }
+.grp-bar.plum { background: #c49ac8; }
+
+.grp-msg { min-height: 24px; font-weight: 800; opacity: 0; transition: opacity .2s; }
+.grp-msg.show { opacity: 1; }
+.grp-lives { display: flex; align-items: center; gap: 7px; font-size: 15px; color: var(--ink-soft); }
+.grp-lives .dot { width: 14px; height: 14px; border-radius: 50%; background: #5a4a40; transition: transform .3s, opacity .3s; }
+.grp-lives .dot.gone { transform: scale(0); opacity: 0; }
+
+.grp-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.grp-btn {
+  padding: 12px 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 800 15px "Nunito", sans-serif;
+  cursor: pointer;
+}
+.grp-btn.dark { background: var(--ink); color: var(--paper); }
+.grp-btn:disabled { opacity: .35; cursor: default; }
+
+@keyframes grp-hop { 50% { transform: translateY(-8px); } }
+@keyframes grp-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes grp-in { from { transform: scale(.9); opacity: 0; } }
+
+@media (max-width: 560px) {
+  .grp-tile { height: 64px; font-size: 12px; }
+  .grp-tile.long { font-size: 10px; }
+  .grp-bar span { font-size: 12px; }
+}
