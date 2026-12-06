@@ -1,8 +1,8 @@
-/* Day 8: sixteen words, four hidden groups of four. Pick four you think belong together
+/* Day 15: sixteen words, four hidden groups of four. Pick four you think belong together
    and submit. Four mistakes and the rest of the answers are shown. Groups run from
    easiest (gold) to hardest (plum). */
-Advent.day(8, {
-  title: 'Day 8 · Groups of Four',
+Advent.day(15, {
+  title: 'Day 15 · Groups of Four',
   mount(root, A) {
     const GROUPS = [
       { name: 'Cat behaviour', words: ['Flehmen', 'Bunting', 'Chattering', 'Allorubbing'] },

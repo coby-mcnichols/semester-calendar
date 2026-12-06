@@ -1,0 +1,207 @@
+/* ---------- Day 8: I miss you ---------- */
+.d8 {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #fbfaf7;
+  outline: none;
+  touch-action: none;
+}
+.d8.shake { animation: d8shake .5s linear; }
+@keyframes d8shake {
+  0%, 100% { translate: 0 0; } 15% { translate: -.6cqw .2cqw; } 30% { translate: .5cqw -.3cqw; }
+  45% { translate: -.4cqw .3cqw; } 60% { translate: .3cqw 0; } 80% { translate: -.2cqw .1cqw; }
+}
+.d8-pics { position: absolute; inset: 0; overflow: hidden; }
+.d8-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.d8-svg.live { pointer-events: auto; }
+
+/* pictures */
+.d8-pic { position: absolute; display: block; pointer-events: none; }
+.d8-panel {
+  left: 50%; top: 50%; translate: -50% -50%;
+  max-width: 96%; max-height: 94%;
+  border-radius: 6px; box-shadow: 0 .4cqw 1.6cqw rgba(0, 0, 0, .25);
+  transition: opacity .7s ease;
+}
+.d8-cover { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.d8-in { animation: d8in .7s ease both; }
+@keyframes d8in { from { opacity: 0; } }
+.d8-dim { opacity: .2; filter: blur(2px); transition: opacity .8s, filter .8s; }
+.d8-walker { bottom: 3%; height: 82%; translate: -50% 0; transition: opacity .6s ease; }
+.d8-mapgirl { left: 3%; bottom: 3%; height: 30%; pointer-events: none !important; }
+.d8-prints { position: absolute; inset: 0; pointer-events: none; }
+.d8-prints i {
+  position: absolute; width: 1.9cqw; height: .75cqw; translate: -50% -50%; rotate: -4deg;
+  border-radius: 55% 45% 45% 55% / 50%; background: #e4e8ee;
+  border: .1cqw solid rgba(59, 42, 34, .28); box-shadow: inset .15cqw .1cqw .2cqw rgba(90, 100, 120, .25);
+}
+.d8-zoomhim { transform: scale(2.1); transform-origin: 58% 40%; }
+.d8-trumpet { left: 50%; top: 50%; width: 40%; translate: -50% -50%; animation: d8sway 3s ease-in-out infinite; }
+@keyframes d8sway { 0%, 100% { rotate: -3deg; } 50% { rotate: 2deg; } }
+.d8-glider { left: 50%; height: 72%; translate: -50% 0; animation: d8glide 6s linear both; }
+@keyframes d8glide { from { top: -60%; rotate: -2deg; } 50% { rotate: 2deg; } to { top: 70%; rotate: -1deg; } }
+
+/* the door in the snow */
+.d8-door { position: absolute; right: 6%; bottom: 1%; height: 97%; pointer-events: auto; cursor: pointer; }
+
+/* the city at night: her, and the shop window with the McLaren */
+.d8-city { left: 26%; bottom: 0; height: 92%; translate: -50% 0; }
+.d8-city.look { height: 80%; }
+.d8-banger { left: 50%; bottom: 0; height: 96%; translate: -50% 0; }
+.d8-shop {
+  position: absolute; overflow: hidden;
+  border: .9cqw solid #5a4136; border-radius: .6cqw;
+  background: linear-gradient(#ffe2a6, #e9a95e);
+  filter: brightness(.4) saturate(.6); transition: filter 1s ease;
+}
+.d8-shop.lit { filter: none; box-shadow: 0 0 5cqw rgba(255, 205, 130, .45); }
+.d8-shop.side { left: 56%; top: 14%; width: 38%; height: 58%; }
+.d8-shop.front { left: 24%; top: 4%; width: 52%; height: 70%; }
+.d8-shop img { position: absolute; left: 50%; bottom: 16%; width: 74%; translate: -50% 0; }
+.d8-shop::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 10%; height: 6%; background: #8a5a3f; border-radius: .3cqw; }
+.d8-shop::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, .28) 24%, transparent 34%, transparent 62%, rgba(255, 255, 255, .16) 66%, transparent 72%);
+}
+
+/* the sitting room at the end */
+.d8-flat { left: 0; top: -5%; width: 100%; height: 105%; }
+.d8-couple { left: 30%; bottom: 1%; height: 92%; translate: -50% 0; }
+.d8-crier { left: 32%; bottom: 4%; height: 74%; translate: -50% 0; }
+
+/* floating */
+.d8.d8-sky { background: linear-gradient(#bfd2e0, #f1e4d6) !important; }
+.d8-cloud {
+  position: absolute; left: -20%; width: 16cqw; height: 6cqw; border-radius: 50%;
+  background: #fff; filter: blur(.6cqw); opacity: .85;
+  animation: d8drift linear infinite;
+}
+@keyframes d8drift { to { left: 110%; } }
+.d8-flyer { height: 34%; translate: -45% -50%; transition: rotate .2s; }
+.d8-thing { position: absolute; translate: -50% -50%; font-size: 6cqw; line-height: 1; pointer-events: none; }
+
+/* overlays */
+.d8-fade {
+  position: absolute; inset: 0; z-index: 30; pointer-events: none;
+  background: #16121a; opacity: 0; transition: opacity .7s ease;
+}
+.d8-fade.on { opacity: 1; }
+.d8-html { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.d8-html > * { pointer-events: auto; }
+.d8-spot { position: absolute; cursor: pointer; border-radius: 2cqw; }
+.d8-hot { animation: d8glow 1.3s ease-in-out infinite; cursor: pointer; }
+.d8-spot.d8-hot { animation: d8glowBox 1.3s ease-in-out infinite; }
+@keyframes d8glow { 0%, 100% { filter: drop-shadow(0 0 .2cqw #fff4c2); } 50% { filter: drop-shadow(0 0 1.4cqw #fff4c2) brightness(1.12); } }
+@keyframes d8glowBox { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 244, 194, 0); } 50% { box-shadow: 0 0 2cqw .4cqw rgba(255, 244, 194, .55); } }
+
+.d8-hint {
+  position: absolute; left: 50%; top: 3%; translate: -50% 0;
+  font: 400 2.2cqw "Patrick Hand", cursive; color: #3b2a22;
+  background: rgba(253, 250, 243, .92); padding: .3cqw 1.8cqw; border-radius: 999px;
+  border: .15cqw solid #3b2a22;
+  white-space: nowrap; pointer-events: none !important;
+}
+.d8-btn {
+  position: absolute; left: 50%; bottom: 4%; translate: -50% 0;
+  font: 400 2.4cqw "Patrick Hand", cursive; color: #3b2a22;
+  background: #fbf6ea; padding: .4cqw 2.6cqw; border-radius: 1cqw;
+  border: .2cqw solid #3b2a22; box-shadow: 0 .35cqw 0 #3b2a22;
+  cursor: pointer;
+}
+.d8-btn:hover { background: #fff; }
+.d8-btn:active { translate: -50% .3cqw; box-shadow: 0 .05cqw 0 #3b2a22; }
+.d8-phonepic { position: absolute; left: 51%; top: 72%; width: 5.5%; cursor: pointer; animation: d8buzz 1.2s linear infinite; }
+.d8-phone {
+  position: absolute; right: 8%; bottom: 8%; font-size: 7cqw; line-height: 1;
+  background: none; border: 0; cursor: pointer; padding: 0;
+  animation: d8buzz 1.2s linear infinite;
+}
+@keyframes d8buzz {
+  0%, 40%, 100% { translate: 0 0; } 5%, 15%, 25%, 35% { translate: -.4cqw 0; } 10%, 20%, 30% { translate: .4cqw 0; }
+}
+
+.d8-say {
+  position: absolute; translate: -50% -100%;
+  font: 400 2.4cqw "Patrick Hand", cursive; color: #3b2a22;
+  background: #fffdf8; padding: .5cqw 1.6cqw; border-radius: 2cqw;
+  border: .2cqw solid #3b2a22; white-space: nowrap;
+  animation: d8pop .4s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+.d8-say.him { background: #2a2626; color: #fdfaf2; border-color: #141111; }
+@keyframes d8pop { from { scale: .3; opacity: 0; } }
+
+.d8-progress {
+  position: absolute; left: 30%; right: 30%; top: 4%; height: 1.2cqw;
+  background: rgba(255, 255, 255, .7); border: .15cqw solid #3b2a22; border-radius: 1cqw; overflow: hidden;
+  pointer-events: none !important;
+}
+.d8-progress i { display: block; height: 100%; width: 0; background: #e9b4a6; }
+
+.d8-heart {
+  position: absolute; bottom: -6%; color: #e48a8a; pointer-events: none !important;
+  animation: d8rise 4.5s ease-in both;
+  text-shadow: 0 0 .2cqw #3b2a22;
+}
+@keyframes d8rise { from { translate: 0 0; opacity: 0; } 15% { opacity: 1; } to { translate: 0 -95cqh; opacity: 0; } }
+
+/* weather */
+.d8-weather { position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+.d8-weather.snow i {
+  position: absolute; top: -3%; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 .25cqw rgba(80, 90, 110, .55);
+  animation: d8snow linear infinite;
+}
+@keyframes d8snow { to { transform: translate(4cqw, 60cqw); } }
+.d8-weather.rain i {
+  position: absolute; top: -10%; width: .12cqw; height: 3cqw; background: rgba(230, 225, 255, .45);
+  animation: d8rain linear infinite;
+}
+@keyframes d8rain { to { transform: translate(-2cqw, 62cqw); } }
+
+/* tears running down her cheeks */
+.d8-tears { position: absolute; pointer-events: none; }
+.d8-tears i {
+  position: absolute; width: .7cqw; height: 1cqw; translate: -50% 0;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: rgba(166, 216, 242, .9); box-shadow: 0 0 .15cqw rgba(60, 120, 160, .6);
+  animation: d8tear 1.2s ease-in infinite;
+}
+@keyframes d8tear { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(7cqw); opacity: 0; } }
+
+.d8-pin { cursor: pointer; }
+.d8-pin .d8-pinhead { transition: transform .15s; transform-box: fill-box; transform-origin: 50% 100%; }
+.d8-pin.on .d8-pinhead { transform: scale(1.6); }
+.d8-pin.on circle:first-child { fill: #f0b04f; }
+.d8-label { pointer-events: none; }
+.d8-piece { cursor: grab; filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, .25)); }
+.d8-piece.drag { cursor: grabbing; filter: drop-shadow(4px 10px 6px rgba(0, 0, 0, .3)); }
+.d8-piece.done { cursor: default; filter: none; }
+.d8-note { cursor: pointer; }
+
+/* the text thread at the end */
+.d8-chat {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: 34%; height: 90%; display: flex; flex-direction: column;
+  background: #fbf7f1; border: .45cqw solid #3b2a22; border-radius: 2.2cqw; overflow: hidden;
+  box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .3);
+  animation: d8in .6s ease both;
+}
+.d8-chat-top {
+  padding: 1cqw; text-align: center; border-bottom: .15cqw solid #e6dccf;
+  font: 400 2.2cqw "Patrick Hand", cursive; color: #3b2a22; background: #f3ebe1;
+}
+.d8-chat-list { flex: 1; overflow-y: auto; padding: 1cqw; display: flex; flex-direction: column; gap: .7cqw; scrollbar-width: none; }
+.d8-msg {
+  max-width: 80%; padding: .6cqw 1.1cqw; border-radius: 1.4cqw;
+  font: 400 1.75cqw/1.25 "Patrick Hand", cursive; color: #3b2a22;
+  animation: d8pop .35s cubic-bezier(.3, 1.5, .5, 1) both;
+}
+.d8-msg.him { align-self: flex-start; background: #e9e2d8; border-bottom-left-radius: .3cqw; }
+.d8-msg.her { align-self: flex-end; background: #e8b7a6; border-bottom-right-radius: .3cqw; }
+.d8-msg.typing { opacity: .6; letter-spacing: .1em; }
