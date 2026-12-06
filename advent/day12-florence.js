@@ -1,13 +1,14 @@
-/* Day 12: seven months. A Florence-style story told from his side.
+/* Day 12: our anniversary. A Florence-style story told from his side.
    1. phone buzzing on a white table: piece the replies together (5, 4, 3, 2, 1 pieces)
-   2. plane window: spin the clock 10 times to fly to Dublin
+   2. plane window: spin the clock 15 times to fly to Dublin
    3. arrivals hall: dodge the crowd, top-down
-   4. taxi in the dark: spin the clock 6 times
-   5. Heuston Station: pick flowers, she texts, she's there, they talk, mend the heart
+   4. taxi through Dublin at night: spin the clock 10 times
+   5. Heuston Station: pick a bouquet, she texts, she's there, they talk, mend the heart
+   6. spin the clock once more: the station melts into a canyon and he proposes
 
-   For testing, ?peek&d12=plane (or walk, traffic, station) jumps straight to a part. */
+   For testing, ?peek&d12=plane (or walk, traffic, station, proposal) jumps straight to a part. */
 Advent.day(12, {
-  title: 'Day 12 · Seven Months',
+  title: 'Our Anniversary',
   wide: true,
   mount(root, A) {
     const ART = 'assets/advent/door12/';
@@ -30,6 +31,10 @@ Advent.day(12, {
     new Image().src = ART + 'heuston.webp';
     const planeImg = new Image();
     planeImg.src = ART + 'plane.webp';
+    const taxiImg = new Image();
+    taxiImg.src = ART + 'taxi.webp';
+    ['bouquet1.png', 'bouquet2.png', 'bouquet3.png', 'canyon.webp', 'propose.png'].forEach((n) => { new Image().src = ART + n; });
+    const st = {};   // the station scene's people and things, which the proposal picks up
 
     /* ---------- plumbing ---------- */
     let alive = true;
@@ -145,7 +150,10 @@ Advent.day(12, {
     }
     promptEl.addEventListener('click', () => { if (spaceWaiter) spaceWaiter(); });
     const hintEl = layer('d12-hint hidden');
-    function hint(text) { hintEl.textContent = text || ''; hintEl.classList.toggle('hidden', !text); }
+    function hint(text, where) {
+      hintEl.textContent = text || '';
+      hintEl.className = 'd12-hint' + (where ? ' ' + where : '') + (text ? '' : ' hidden');
+    }
 
     const onKey = (e) => {
       if (e.key === ' ') {
@@ -223,6 +231,12 @@ Advent.day(12, {
       stage.appendChild(ow);
       els.push(ow);
 
+      // give every piece its own slot (a band of one zone) so none land on top of each other
+      const perZone = Math.ceil(n / zones.length);
+      const slots = [];
+      zones.forEach((z, zi) => { for (let j = 0; j < perZone; j++) slots.push([zi, j]); });
+      for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
+
       let left = n;
       return new Promise((resolve) => {
         for (let i = 0; i < n; i++) {
@@ -252,8 +266,10 @@ Advent.day(12, {
           const w = box.w * (x1 - x0) / BW;
           const [hl, ht] = unitTo(box, x0, y0);
           const hPct = w * h / (x1 - x0) * AR;   // height in % of stage height
-          const z = zones[i % zones.length];
-          let pl = rand(z[0], Math.max(z[0], z[1] - w)), pt = rand(z[2], Math.max(z[2], z[3] - hPct));
+          const [zi, j] = slots[i];
+          const z = zones[zi], band = (z[3] - z[2]) / perZone;
+          let pl = rand(z[0], Math.max(z[0], z[1] - w));
+          let pt = z[2] + j * band + rand(0, Math.max(0, band - hPct));
           pct(p, pl, pt, w);
           p.style.setProperty('--tilt', rand(-14, 14) + 'deg');
           stage.appendChild(p);
@@ -388,16 +404,14 @@ Advent.day(12, {
       const mg = svg('g', {});
       mg.append(minute, knob);
       s.append(hour, mg, svg('circle', { r: 7, class: 'pin' }));
-      const count = A.el('div', 'd12-count');
       const arrow = A.el('div', 'd12-spin', '↻ spin me');
-      wrap.append(s, count, arrow);
+      wrap.append(s, arrow);
 
       const need = turns * 360;
       let total = 0, prev = null;
       const draw = () => {
         mg.setAttribute('transform', `rotate(${total % 360})`);
         hour.setAttribute('transform', `rotate(${total / 12})`);
-        count.textContent = Math.min(turns, Math.floor(total / 360)) + ' / ' + turns;
       };
       draw();
       return new Promise((resolve) => {
@@ -466,7 +480,7 @@ Advent.day(12, {
       stopBuzz();
       phone.state('up');
       await wait(700);
-      hint('tap the notification');
+      hint('tap the notification', 'side');
       await new Promise((r) => phone.note.addEventListener('click', r, { once: true }));
       hint('');
       S.pop();
@@ -478,7 +492,7 @@ Advent.day(12, {
       for (let round = 0; round < 5; round++) {
         await phone.herSays('bubble', { w: rand(48, 72), text: WORDS.chatHer[round] });
         await wait(400);
-        hint(round === 0 ? 'drag the pieces into the empty bubble' : '');
+        hint(round === 0 ? 'drag the pieces into the empty bubble' : '', 'side');
         const box = phone.composeBox();
         const els = await jigsaw(5 - round, box, null, zones);
         hint('');
@@ -600,15 +614,15 @@ Advent.day(12, {
           // runway: a pale strip with edge lights, rushing past
           if (p < 0.3 || p > 0.75) {
             g.fillStyle = '#3b3a4a';
-            g.fillRect(-500, 230, 1000, 90);
+            g.fillRect(-500, 110, 1000, 80);
             g.fillStyle = 'rgba(255,255,255,.75)';
             for (let i = 0; i < 14; i++) {
               const x = ((i * 120 + slide * 2.2) % 1680) - 840;
-              g.fillRect(x, 272, 60, 5);
+              g.fillRect(x, 148, 60, 5);
             }
             for (const l of lights) {
               const x = ((l.x + slide * (1.4 + l.row * 0.6)) % 3600) - 1800;
-              const y = [226, 324, 380][l.row];
+              const y = [106, 194, 236][l.row];
               const col = l.row === 2 ? '#6fb6ff' : '#ffe9a8';
               const gr2 = g.createRadialGradient(x, y, 0, x, y, 12);
               gr2.addColorStop(0, col);
@@ -634,7 +648,7 @@ Advent.day(12, {
 
       await unfade(700);
       hint('spin the clock to fly to Dublin');
-      await spinClock(10, { l: 9, t: 20, w: 25 }, (np, dp) => {
+      await spinClock(15, { l: 9, t: 20, w: 25 }, (np, dp) => {
         p = np;
         slide += Math.max(0, dp) * 9000 * speed();
         hum.set(0.05 + (p > 0.08 && p < 0.92 ? 0.12 : 0.03));
@@ -658,7 +672,7 @@ Advent.day(12, {
       const g = cv.getContext('2d');
       const L = 300, R = LW - 300;           // the corridor
       const SPEED = 300, GOAL = SPEED * 26;  // about 26 seconds of walking
-      const me = { x: LW / 2, y: 740, hurt: 0, step: 0 };
+      const me = { x: LW / 2, y: 760, hurt: 0, step: 0 };
       let dist = 0, people = [], spawnT = 0, target = null, finished = false, doorY = null, last = 0;
       const coats = ['#c8443a', '#e0a843', '#5f8a5a', '#7fb2c9', '#d97a8a', '#8a6fb2', '#4b6a8a', '#b07a4a', '#6d6d6d', '#e8dcc0'];
       const hairs = ['#2b1d14', '#6b4a2b', '#d8b26a', '#1b1b1b', '#9b5a2a', '#cfcfcf', '#3d2a1f'];
@@ -666,7 +680,7 @@ Advent.day(12, {
       function spawn() {
         const toward = Math.random() < 0.65;
         people.push({
-          x: rand(L + 40, R - 40), y: -60,
+          x: rand(L + 50, R - 50), y: -90,
           vy: toward ? SPEED + rand(70, 170) : SPEED - rand(110, 200),
           vx: rand(-25, 25), coat: pick(coats), hair: pick(hairs), step: rand(0, 6),
           bag: Math.random() < 0.4 ? pick(['#3a3a48', '#7a3030', '#30507a', '#c0a060']) : null, toward,
@@ -687,6 +701,14 @@ Advent.day(12, {
         const sw = Math.sin(step) * 9;
         g.save();
         g.translate(x, y);
+        g.scale(1.45, 1.45);
+        if (opts.me) {
+          const gl = g.createRadialGradient(0, 0, 10, 0, 0, 62);
+          gl.addColorStop(0, 'rgba(255, 215, 90, .75)');
+          gl.addColorStop(1, 'rgba(255, 215, 90, 0)');
+          g.fillStyle = gl;
+          g.beginPath(); g.arc(0, 0, 62, 0, 7); g.fill();
+        }
         g.fillStyle = 'rgba(0,0,0,.18)';
         g.beginPath(); g.ellipse(4, 6, 40, 26, 0, 0, 7); g.fill();
         if (opts.bag) {   // suitcase rolling along behind
@@ -794,7 +816,7 @@ Advent.day(12, {
             mx = Math.max(-1, Math.min(1, dx / 60));
             my = Math.max(-1, Math.min(1, dy / 60));
           }
-          me.x = Math.max(L + 40, Math.min(R - 40, me.x + mx * 560 * dt));
+          me.x = Math.max(L + 50, Math.min(R - 50, me.x + mx * 560 * dt));
           me.y = Math.max(520, Math.min(870, me.y + my * 400 * dt));
           me.step += dt * 11;
 
@@ -803,7 +825,7 @@ Advent.day(12, {
           dist += v * dt;
           if (!finished) {
             spawnT -= dt;
-            const rate = 0.55 - Math.min(0.3, dist / GOAL * 0.3);
+            const rate = 0.7 - Math.min(0.3, dist / GOAL * 0.3);
             if (spawnT <= 0) { spawn(); if (Math.random() < 0.35) spawn(); spawnT = rate; }
             if (dist >= GOAL) { finished = true; doorY = -40; }
           } else {
@@ -812,10 +834,10 @@ Advent.day(12, {
           for (const o of people) {
             o.y += (o.vy - SPEED + v) * dt;
             o.x += o.vx * dt;
-            if (o.x < L + 40 || o.x > R - 40) o.vx *= -1;
+            if (o.x < L + 50 || o.x > R - 50) o.vx *= -1;
             o.step += dt * 9;
             // bumping into someone
-            if (me.hurt <= 0 && Math.hypot(o.x - me.x, o.y - me.y) < 66) {
+            if (me.hurt <= 0 && Math.hypot(o.x - me.x, o.y - me.y) < 92) {
               me.hurt = 1;
               S.bonk();
               S.buzz(1, 900);
@@ -832,7 +854,7 @@ Advent.day(12, {
           for (const o of people) person(o.x, o.y, o.coat, o.hair, o.step, { bag: o.bag, toward: o.toward });
           const jit = me.hurt > 0 ? [rand(-5, 5), rand(-5, 5)] : [0, 0];
           person(me.x + jit[0], me.y + jit[1], me.hurt > 0 ? '#e02424' : '#1f1b1d', me.hurt > 0 ? '#a83a2a' : '#4a2c1c', me.step,
-            { curly: true, skin: me.hurt > 0 ? '#ff7a6a' : '#e8b896' });
+            { curly: true, me: true, skin: me.hurt > 0 ? '#ff7a6a' : '#e8b896' });
           if (me.hurt > 0) {
             g.fillStyle = `rgba(255, 40, 40, ${me.hurt * 0.22})`;
             g.fillRect(0, 0, LW, LH);
@@ -849,113 +871,150 @@ Advent.day(12, {
     }
 
     /* =================== 4. the taxi in the dark =================== */
+    // The taxi's side window, rear window and TAXI sticker, traced on the 1672x941 taxi picture.
+    const TAXI_GLASS = [[720, 95], [1000, 55], [1300, 28], [1545, 12], [1580, 40], [1600, 300], [1615, 560], [1620, 712],
+      [1300, 700], [1000, 688], [810, 680], [785, 668], [770, 640], [740, 520], [710, 380], [680, 240], [672, 170], [685, 120]];
+    const TAXI_REAR = [[255, 183], [420, 150], [445, 195], [478, 320], [478, 440], [455, 400], [430, 320], [390, 260], [330, 222], [262, 200]];
+    const TAXI_SIGN = [[1376, 36], [1542, 10], [1564, 120], [1396, 150]];
+
     async function trafficScene() {
+      const bg = A.el('img', 'd12-bg');
+      bg.src = ART + 'taxi.webp';
+      bg.alt = '';
+      stage.insertBefore(bg, fader);
       const cv = canvasLayer();
       stage.insertBefore(cv, fader);
       const g = cv.getContext('2d');
-      const VX = LW / 2, VY = 410, F = 520;
-      let z = 0, p = 0;
       const eng = S.rumble(240);
       eng.set(0.08);
-      const ahead = Array.from({ length: 7 }, (_, i) => ({ lane: pick([-1.6, -1.6, 1.6]), z: 3 + i * 4.5, ph: rand(0, 6) }));
-      const oncoming = Array.from({ length: 6 }, (_, i) => ({ lane: rand(4.6, 5.4), z: 6 + i * 9 }));
-      const drops = Array.from({ length: 90 }, () => ({ x: rand(0, LW), y: rand(0, LH * 0.8), r: rand(2, 6) }));
-      const towers = Array.from({ length: 40 }, (_, i) => ({ x: i * 46 + rand(-10, 10), h: rand(30, 150), w: rand(30, 60) }));
-      const scr = (X, Z, Y) => [VX + X * F / Z, VY + (Y == null ? 1.3 : Y) * F / Z];
-      function glow(x, y, r, col) {
-        const gr = g.createRadialGradient(x, y, 0, x, y, r);
+
+      let x = 0;   // how far the taxi has gone; the street slides left to right past the window
+      const SPAN = 2400, X0 = 560;
+      const wrap = (v) => ((v % SPAN) + SPAN) % SPAN + X0 - 300;
+      const far = Array.from({ length: 34 }, (_, i) => ({ x: i * 72, w: rand(50, 90), h: rand(140, 340) }));
+      const near = Array.from({ length: 15 }, (_, i) => ({
+        x: i * 160, w: rand(120, 165), h: rand(230, 400), col: pick(['#17141f', '#1c1622', '#141a22']),
+        sign: Math.random() < 0.5 ? pick(['#ff5a6a', '#5ad1ff', '#ffd34a', '#7dff9a', '#ff9fd0']) : null,
+      }));
+      const lamps = Array.from({ length: 6 }, (_, i) => ({ x: i * 400 }));
+      const cars = Array.from({ length: 6 }, (_, i) => ({
+        x: i * 400 + rand(0, 60), col: pick(['#23232e', '#2e1f1f', '#1f2a35', '#2c2c2c']), bus: i === 2, ph: rand(0, 6),
+      }));
+      const drops = Array.from({ length: 80 }, () => ({ x: rand(680, 1620), y: rand(20, 700), r: rand(2, 5), v: rand(0.15, 0.6) }));
+      function glow(cx, cy, r, col) {
+        const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
         gr.addColorStop(0, col);
         gr.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = gr;
-        g.fillRect(x - r, y - r, r * 2, r * 2);
+        g.fillRect(cx - r, cy - r, r * 2, r * 2);
+      }
+      function windows(x0, y0, w, h, seed, col) {
+        g.fillStyle = col;
+        for (let wy = y0 + 12; wy < y0 + h - 10; wy += 22) {
+          for (let wx = x0 + 10; wx < x0 + w - 12; wx += 18) {
+            if ((Math.floor(wx - x0) * 7 + wy * 13 + seed) % 7 < 3) g.fillRect(wx, wy, 8, 10);
+          }
+        }
+      }
+      function car(cx, c, now) {
+        const y = 640, len = c.bus ? 470 : 250, h = c.bus ? 118 : 56;
+        g.fillStyle = c.col;
+        g.beginPath();
+        if (c.bus) {
+          g.roundRect(cx, y - h, len, h, 14);
+        } else {
+          g.moveTo(cx, y); g.lineTo(cx, y - 34); g.lineTo(cx + 55, y - 40); g.lineTo(cx + 85, y - h - 22);
+          g.lineTo(cx + 175, y - h - 22); g.lineTo(cx + 215, y - 40); g.lineTo(cx + len, y - 32); g.lineTo(cx + len, y);
+        }
+        g.fill();
+        g.fillStyle = 'rgba(255, 210, 140, .35)';
+        if (c.bus) for (let i = 0; i < 6; i++) g.fillRect(cx + 30 + i * 72, y - h + 16, 56, 40);
+        else { g.fillRect(cx + 92, y - h - 14, 36, 22); g.fillRect(cx + 134, y - h - 14, 36, 22); }
+        g.fillStyle = '#08080b';
+        for (const wx of c.bus ? [70, 400] : [50, 200]) { g.beginPath(); g.arc(cx + wx, y, 22, 0, 7); g.fill(); }
+        glow(cx + 6, y - 22, 70, 'rgba(255, 245, 210, .85)');   // headlights at the front (left)
+        const brake = Math.sin(now / 800 + c.ph) > 0.2;
+        glow(cx + len - 6, y - 22, brake ? 70 : 40, brake ? 'rgba(255, 40, 40, .95)' : 'rgba(200, 30, 30, .7)');
       }
       function draw(now) {
-        const sky = g.createLinearGradient(0, 0, 0, VY);
-        sky.addColorStop(0, '#07080f'); sky.addColorStop(1, '#262038');
-        g.fillStyle = sky; g.fillRect(0, 0, LW, VY + 2);
-        for (const t of towers) {
-          g.fillStyle = '#121220';
-          g.fillRect(t.x, VY - t.h, t.w, t.h);
-          g.fillStyle = 'rgba(255, 200, 120, .5)';
-          for (let wy = VY - t.h + 8; wy < VY - 6; wy += 14) {
-            for (let wx = t.x + 6; wx < t.x + t.w - 6; wx += 12) if ((wx * 7 + wy * 3) % 5 < 2) g.fillRect(wx, wy, 4, 5);
-          }
-        }
-        g.fillStyle = '#121219';
-        g.fillRect(0, VY, LW, LH - VY);
-        // the road
-        g.fillStyle = '#1c1c26';
+        g.clearRect(0, 0, LW, LH);
+        // night over the whole cab, outside the window
         g.beginPath();
-        const [a1] = scr(-7, 0.6), [a2] = scr(7, 0.6);
-        g.moveTo(VX - 4, VY); g.lineTo(VX + 4, VY); g.lineTo(a2, LH); g.lineTo(a1, LH); g.closePath(); g.fill();
-        // lane dashes rushing at us
-        g.fillStyle = 'rgba(230, 230, 210, .55)';
-        for (let i = 0; i < 30; i++) {
-          const zz = ((i * 2.4 - z) % 72 + 72) % 72 + 0.8;
-          for (const X of [0, 3.2]) {
-            const [x1, y1] = scr(X, zz), [x2, y2] = scr(X, zz + 1);
-            const w = 0.12 * F / zz;
-            g.beginPath();
-            g.moveTo(x1 - w, y1); g.lineTo(x1 + w, y1); g.lineTo(x2 + w * 0.8, y2); g.lineTo(x2 - w * 0.8, y2);
-            g.fill();
+        g.rect(0, 0, LW, LH);
+        poly(g, TAXI_GLASS);
+        g.fillStyle = 'rgba(12, 12, 34, .42)';
+        g.fill('evenodd');
+        poly(g, TAXI_REAR);
+        g.fillStyle = 'rgba(14, 14, 32, .94)';
+        g.fill();
+
+        g.save();
+        poly(g, TAXI_GLASS);
+        g.clip();
+        const sky = g.createLinearGradient(0, 0, 0, 700);
+        sky.addColorStop(0, '#08081a'); sky.addColorStop(1, '#2c2242');
+        g.fillStyle = sky; g.fillRect(600, 0, 1100, 760);
+        for (const b of far) {
+          const sx = wrap(b.x + x * 0.2);
+          g.fillStyle = '#16152a';
+          g.fillRect(sx, 470 - b.h, b.w, b.h);
+          windows(sx, 470 - b.h, b.w, b.h, b.x, 'rgba(255, 205, 130, .45)');
+        }
+        for (const b of near) {
+          const sx = wrap(b.x + x * 0.55);
+          g.fillStyle = b.col;
+          g.fillRect(sx, 560 - b.h, b.w, b.h);
+          windows(sx, 560 - b.h, b.w, b.h - 70, b.x + 3, 'rgba(255, 190, 110, .6)');
+          if (b.sign) {
+            g.fillStyle = b.sign;
+            g.fillRect(sx + 14, 500, b.w - 28, 18);
+            glow(sx + b.w / 2, 509, b.w * 0.7, b.sign + '55');
           }
         }
-        // street lamps
-        for (let i = 0; i < 12; i++) {
-          const zz = ((i * 6 - z * 0.999) % 72 + 72) % 72 + 1;
-          for (const X of [-6.5, 7.5]) {
-            const [x, y] = scr(X, zz, 1.3), [, ty] = scr(X, zz, -3.6);
-            g.strokeStyle = '#2a2a33'; g.lineWidth = Math.max(1, 0.25 * F / zz);
-            g.beginPath(); g.moveTo(x, y); g.lineTo(x, ty); g.stroke();
-            glow(x, ty, Math.min(240, 2.6 * F / zz), 'rgba(255, 170, 70, .55)');
-          }
+        g.fillStyle = '#101017';
+        g.fillRect(600, 560, 1100, 200);
+        g.fillStyle = 'rgba(230, 230, 210, .5)';
+        for (let i = 0; i < 12; i++) g.fillRect(wrap(i * 200 + x * 1.2), 690, 90, 6);
+        for (const l of lamps) {
+          const sx = wrap(l.x + x * 1.0);
+          g.fillStyle = '#26262e';
+          g.fillRect(sx, 150, 9, 450);
+          glow(sx + 4, 150, 150, 'rgba(255, 170, 70, .6)');
+          glow(sx + 4, 600, 120, 'rgba(255, 170, 70, .18)');
         }
-        // oncoming headlights (they drive on the left here, so they pass on our right)
-        for (const o of oncoming) {
-          o.z -= 0.035;
-          if (o.z < 0.9) o.z += 54;
-          const [x, y] = scr(o.lane, o.z, 1.0);
-          const s = 0.55 * F / o.z;
-          glow(x - s, y, Math.min(300, 1.5 * F / o.z), 'rgba(255, 245, 210, .8)');
-          glow(x + s, y, Math.min(300, 1.5 * F / o.z), 'rgba(255, 245, 210, .8)');
-        }
-        // tail lights ahead, creeping and braking
-        for (const c of ahead.slice().sort((m, n) => n.z - m.z)) {
-          const zz = c.z + Math.sin(now / 900 + c.ph) * 0.4;
-          const [x, y] = scr(c.lane, zz, 0.9);
-          const s = 0.75 * F / zz;
-          g.fillStyle = '#0b0b10';
-          g.fillRect(x - s * 1.2, y - s * 0.9, s * 2.4, s * 1.4);
-          const brake = Math.sin(now / 700 + c.ph) > 0.3;
-          const col = brake ? 'rgba(255, 40, 40, .95)' : 'rgba(200, 30, 30, .7)';
-          glow(x - s, y - s * 0.3, s * (brake ? 1.8 : 1.2), col);
-          glow(x + s, y - s * 0.3, s * (brake ? 1.8 : 1.2), col);
-        }
-        // rain on the windscreen
+        for (const c of cars) car(wrap(c.x + x * 0.08 + Math.sin(now / 2600 + c.ph) * 30), c, now);
         for (const d of drops) {
-          g.fillStyle = 'rgba(200, 210, 255, .18)';
+          g.fillStyle = 'rgba(200, 210, 255, .2)';
           g.beginPath(); g.arc(d.x, d.y, d.r, 0, 7); g.fill();
-          d.y += 0.3; if (d.y > LH * 0.8) { d.y = 0; d.x = rand(0, LW); }
+          d.y += d.v; if (d.y > 710) { d.y = 20; d.x = rand(680, 1620); }
         }
-        // dashboard
-        g.fillStyle = '#050507';
-        g.beginPath();
-        g.moveTo(0, LH); g.lineTo(0, LH * 0.84); g.quadraticCurveTo(LW / 2, LH * 0.76, LW, LH * 0.84); g.lineTo(LW, LH); g.fill();
-        glow(LW * 0.7, LH * 0.9, 60, 'rgba(90, 160, 255, .35)');
+        g.restore();
+        // the TAXI sticker is on the glass, so it goes back on top
+        if (taxiImg.complete) {
+          g.save();
+          poly(g, TAXI_SIGN);
+          g.clip();
+          g.drawImage(taxiImg, 0, 0, LW, LH);
+          g.restore();
+        }
+        // orange streetlight sweeping through the cab as lamps go by
+        for (const l of lamps) {
+          const sx = wrap(l.x + x * 1.0);
+          if (sx > 500 && sx < 1800) glow(sx - 650, 420, 520, 'rgba(255, 160, 70, .16)');
+        }
       }
-      const stopDraw = loop((dt, now) => draw(now));
+      const stopDraw = loop((dt, now) => { x += dt * 10; draw(now); });
 
       await unfade(700);
       hint('spin the clock: off to Heuston Station');
-      await spinClock(6, { l: 6, t: 18, w: 22 }, (np, dp) => {
-        p = np;
-        z += Math.max(0, dp) * 260;
-        for (const c of ahead) { c.z -= Math.max(0, dp) * 6; if (c.z < 2.2) c.z += 31; }
-        if (np > 0.03) hint('');
+      await spinClock(10, { l: 3, t: 14, w: 21 }, (np, dp) => {
+        x += Math.max(0, dp) * 9000;
+        if (np > 0.02) hint('');
       });
       eng.stop();
       await fade('#000', 800);
       stopDraw();
+      bg.remove();
       cv.remove();
     }
 
@@ -967,43 +1026,33 @@ Advent.day(12, {
       stage.insertBefore(bg, phone.wrap);
       await unfade(800);
 
-      // flowers growing in the planter: pick five
-      const NEED = 5;
-      const bouquet = layer('d12-bouquet');
-      const flowers = [];
-      const cols = ['#ff7aa2', '#ffd34a', '#ff9a4a', '#d982ff', '#ff5a6a', '#fff2f2', '#ff8fc4'];
-      for (let i = 0; i < 7; i++) {
-        const f = A.el('button', 'd12-flower');
-        f.type = 'button';
-        f.setAttribute('aria-label', 'Flower');
-        f.style.setProperty('--c', cols[i]);
-        f.style.setProperty('--h', rand(5.5, 9) + 'cqw');
-        f.style.setProperty('--r', rand(-10, 10) + 'deg');
-        pct(f, 66 + i * 3.1, 0);
-        f.style.top = 'auto';
-        f.style.bottom = '23%';
-        f.innerHTML = '<i></i>';
-        stage.insertBefore(f, phone.wrap);
-        flowers.push(f);
-      }
-      let picked = 0;
-      hint('pick some flowers for her 💐  0 / ' + NEED);
-      await new Promise((resolve) => {
-        flowers.forEach((f) => f.addEventListener('click', () => {
-          if (f.classList.contains('picked') || picked >= NEED) return;
-          f.classList.add('picked');
-          S.pop();
-          const fl = A.el('span', 'd12-bflower');
-          fl.style.setProperty('--c', getComputedStyle(f).getPropertyValue('--c'));
-          fl.style.setProperty('--r', (picked - 2) * 14 + 'deg');
-          bouquet.appendChild(fl);
-          picked++;
-          hint('pick some flowers for her 💐  ' + picked + ' / ' + NEED);
-          if (picked >= NEED) setTimeout(resolve, 500);
-        }));
+      // a little flower stall on the planter: pick a bouquet for her
+      const stall = [1, 2, 3].map((n, i) => {
+        const b = A.el('button', 'd12-bq');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Bouquet ' + n);
+        const img = A.el('img');
+        img.src = ART + 'bouquet' + n + '.png';
+        img.alt = '';
+        b.appendChild(img);
+        b.style.left = (64.5 + i * 8.2) + '%';
+        b.style.setProperty('--r', (i - 1) * 6 + 'deg');
+        stage.insertBefore(b, phone.wrap);
+        return b;
       });
+      hint('pick some flowers for her 💐');
+      const chosen = await new Promise((resolve) => stall.forEach((b, i) => b.addEventListener('click', () => resolve(i + 1), { once: true })));
+      S.pop();
       hint('');
-      flowers.forEach((f) => f.remove());
+      stall.forEach((b, i) => b.classList.add(i + 1 === chosen ? 'chosen' : 'gone'));
+      await wait(700);
+      stall.forEach((b) => b.remove());
+      const bouquet = layer('d12-bouquet');
+      const bqImg = A.el('img');
+      bqImg.src = ART + 'bouquet' + chosen + '.png';
+      bqImg.alt = 'Bouquet';
+      bouquet.appendChild(bqImg);
+      stage.insertBefore(bouquet, phone.wrap);
 
       // she texts
       phone.wrap.classList.remove('hidden');
@@ -1138,9 +1187,54 @@ Advent.day(12, {
       bouquet.classList.add('hug');
       await wait(900);
       const banner = layer('d12-banner');
-      banner.append(A.el('div', 'big', 'Happy Anniversary!!!'), A.el('div', 'small', '7 months 💛'));
+      banner.append(A.el('div', 'big', 'Happy Anniversary!!!'), A.el('div', 'small', '1 year 💛'));
       S.chime();
       A.celebrate(5500);
+      Object.assign(st, { bg, pair, banner, bouquet });
+      await wait(3500);
+    }
+
+    /* =================== 6. the proposal =================== */
+    async function proposalScene() {
+      if (!st.pair) {   // jumped straight here for testing: set the station's last moment back up
+        const bg = A.el('img', 'd12-bg');
+        bg.src = ART + 'heuston.webp';
+        bg.alt = '';
+        stage.insertBefore(bg, phone.wrap);
+        const pair = layer('d12-pair kiss');
+        const kiss = A.el('img', 'kissimg');
+        kiss.src = ART + 'kiss.png';
+        kiss.alt = '';
+        pair.appendChild(kiss);
+        stage.insertBefore(pair, phone.wrap);
+        const banner = layer('d12-banner');
+        banner.append(A.el('div', 'big', 'Happy Anniversary!!!'), A.el('div', 'small', '1 year 💛'));
+        Object.assign(st, { bg, pair, banner });
+        await unfade(600);
+      }
+      const canyon = A.el('img', 'd12-bg d12-cross');
+      canyon.src = ART + 'canyon.webp';
+      canyon.alt = 'A canyon at sunset';
+      stage.insertBefore(canyon, st.pair);
+      const ring = A.el('img', 'd12-propose');
+      ring.src = ART + 'propose.png';
+      ring.alt = 'He kneels and holds out a ring';
+      stage.insertBefore(ring, phone.wrap);
+      [canyon, ring].forEach((e) => { e.style.opacity = 0; });
+      st.banner.classList.add('fading');
+      hint('spin the clock');
+      await spinClock(6, { l: 3, t: 34, w: 19 }, (np) => {
+        canyon.style.opacity = np;
+        ring.style.opacity = np;
+        st.pair.style.opacity = 1 - np;
+        st.banner.style.opacity = Math.max(0, 1 - np * 3);
+        if (np > 0.02) hint('');
+      });
+      st.pair.remove();
+      st.banner.remove();
+      ring.classList.add('settled');
+      S.chime();
+      A.celebrate(5000);
       await wait(2500);
       const again = A.el('button', 'btn d12-again', 'play again');
       again.type = 'button';
@@ -1149,10 +1243,10 @@ Advent.day(12, {
     }
 
     /* ---------- run ---------- */
-    const ORDER = ['phone', 'plane', 'walk', 'traffic', 'station'];
+    const ORDER = ['phone', 'plane', 'walk', 'traffic', 'station', 'proposal'];
     const from = Math.max(0, ORDER.indexOf(new URLSearchParams(location.search).get('d12')));
     (async () => {
-      const scenes = [phoneScene, planeScene, walkScene, trafficScene, stationScene];
+      const scenes = [phoneScene, planeScene, walkScene, trafficScene, stationScene, proposalScene];
       if (from > 0) { fader.style.background = '#000'; fader.classList.add('on'); }
       for (let i = from; i < scenes.length; i++) {
         if (!alive) return;

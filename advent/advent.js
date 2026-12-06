@@ -12,6 +12,8 @@
     21: [1096, 1530], 22: [1415, 1515], 23: [310, 1822], 24: [1043, 1802], 25: [1410, 1773],
   };
   const ART_W = 1600, ART_H = 2000, DOOR_R = 92;
+  // Every door is titled "Day N", except these.
+  const TITLES = { 4: 'Coby’s Birthday', 12: 'Our Anniversary', 24: 'Christmas Eve' };
 
   const days = {};
   const $ = (id) => document.getElementById(id);
@@ -68,7 +70,7 @@
       return;
     }
     markOpened(n);
-    title.textContent = day.title;
+    title.textContent = TITLES[n] || 'Day ' + n;
     body.innerHTML = '';
     panel.className = day.wide ? 'wide' : '';
     modal.classList.remove('hidden');

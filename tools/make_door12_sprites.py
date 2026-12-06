@@ -9,8 +9,11 @@ and his mouth can open and close on their own:
 All four are on the same canvas, so stacking any 'her' over any 'him' puts
 them back exactly where they stood. The kiss becomes kiss.png.
 
+It also cuts the proposal picture off its black background (propose.png) and
+splits the sheet of three bouquets (bouquet1-3.png) when those are given.
+
 Run from the project root:
-    python tools/make_door12_sprites.py path/to/couple-sheet.webp
+    python tools/make_door12_sprites.py couple-sheet.webp [proposal.webp bouquets.webp]
 """
 import sys
 from collections import deque
@@ -80,6 +83,42 @@ def split(sheet, origin, tag):
     him.save(OUT / f'him-{tag}.png', optimize=True)
 
 
+# the four little doodle hearts on the proposal picture, whose insides are black too
+HEARTS = [(88, 232, 148, 290), (582, 226, 652, 292), (598, 382, 648, 432), (1056, 556, 1128, 628)]
+
+
+def proposal(path):
+    im = Image.open(path).convert('RGBA')
+    w, h = im.size
+    px = im.load()
+    dark = lambda x, y: max(px[x, y][:3]) <= 30
+    seen = bytearray(w * h)
+    q = deque([(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)])
+    while q:   # flood the black background in from the edges
+        x, y = q.popleft()
+        if seen[y * w + x] or not dark(x, y):
+            continue
+        seen[y * w + x] = 1
+        px[x, y] = (0, 0, 0, 0)
+        q.extend((nx, ny) for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if 0 <= nx < w and 0 <= ny < h)
+    for x0, y0, x1, y1 in HEARTS:
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                if dark(x, y):
+                    px[x, y] = (0, 0, 0, 0)
+    im.crop(im.getbbox()).save(OUT / 'propose.png', optimize=True)
+
+
+def bouquets(path):
+    sheet = Image.open(path).convert('RGBA')
+    solid = sheet.getchannel('A').point(lambda v: 255 if v > 40 else 0)
+    for i, (x0, x1) in enumerate([(0, 525), (525, 1030), (1030, sheet.width)]):
+        box = solid.crop((x0, 0, x1, sheet.height)).getbbox()
+        b = sheet.crop((x0, 0, x1, sheet.height)).crop(box)
+        b.putalpha(b.getchannel('A').point(lambda v: 0 if v < 12 else v))
+        b.save(OUT / f'bouquet{i + 1}.png', optimize=True)
+
+
 def main():
     sheet = Image.open(sys.argv[1]).convert('RGBA')
     OUT.mkdir(parents=True, exist_ok=True)
@@ -87,6 +126,9 @@ def main():
     split(sheet, TALK, 'open')
     kiss = largest_blob(sheet.crop(KISS))
     kiss.crop(kiss.getbbox()).save(OUT / 'kiss.png', optimize=True)
+    if len(sys.argv) > 3:
+        proposal(sys.argv[2])
+        bouquets(sys.argv[3])
     print('wrote', OUT)
 
 
