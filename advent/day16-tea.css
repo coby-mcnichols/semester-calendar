@@ -1,0 +1,103 @@
+/* Day 16: make us a drink. The scene is the kitchen picture; things on it are placed in % of it. */
+.tea { display: flex; flex-direction: column; align-items: center; gap: 10px; user-select: none; -webkit-user-select: none; }
+.tea .hidden { display: none !important; }
+
+.tea-scene {
+  position: relative;
+  width: min(100%, calc((94vh - 200px) * 852 / 628));
+  min-width: min(100%, 420px);
+  aspect-ratio: 852 / 628;
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px #6b4f45, 0 10px 24px rgba(60, 30, 20, .25);
+  touch-action: none;
+}
+.tea-bg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; display: block; }
+.tea-scene.spooning, .tea-scene.spooning * { cursor: none !important; }
+
+.tea-thing { position: absolute; transform-origin: 50% 50%; }
+.tea-thing > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tea-pot > * { transition: transform .35s ease; }
+.tea-pot.flip > * { transform: scaleX(-1); }
+.tea-thing.lifted { z-index: 5; filter: drop-shadow(0 12px 10px rgba(60, 30, 20, .3)); }
+.tea-thing.settle { transition: left .35s ease, top .35s ease, transform .35s ease; }
+.tea-milk { z-index: 1; }
+.tea-front { position: absolute; z-index: 1; pointer-events: none; }
+.tea-pot { z-index: 2; }
+.tea-cup { z-index: 3; }
+
+/* the teapot's water: two masks cut from the picture, coloured by what's been put in */
+.tea-liq {
+  position: absolute; inset: 0;
+  -webkit-mask: url(../assets/advent/door16/teapot-liquid.png?v=4) 0 0 / 100% 100% no-repeat;
+  mask: url(../assets/advent/door16/teapot-liquid.png?v=4) 0 0 / 100% 100% no-repeat;
+  transition: background-color .6s ease;
+}
+.tea-surf {
+  -webkit-mask-image: url(../assets/advent/door16/teapot-surface.png?v=4);
+  mask-image: url(../assets/advent/door16/teapot-surface.png?v=4);
+}
+.tea-pot.plain .tea-liq { opacity: 0; }
+
+/* the drink in the cup */
+.tea-cupliq { position: absolute; border-radius: 50%; box-shadow: inset 0 -2px 3px rgba(0, 0, 0, .18); }
+.tea-cup.empty .tea-cupliq { display: none; }
+
+.tea-bits { position: absolute; inset: 0; pointer-events: none; }
+.tea-bit { position: absolute; width: 5%; opacity: .95; }
+
+.tea-thing.plop .tea-liq, .tea-thing.plop .tea-cupliq, .tea-thing.plop .tea-bits { animation: teaPlop .45s ease; }
+@keyframes teaPlop { 35% { transform: translateY(1.5%) scaleY(.97); } 70% { transform: translateY(-.8%); } }
+.tea-cup.fresh { animation: teaFresh .45s ease; }
+@keyframes teaFresh { from { opacity: 0; transform: translateY(-8%); } }
+
+/* a spoonful, carried with the pointer drawn on it standing in for the real one */
+.tea-spoon { position: absolute; z-index: 8; pointer-events: none; transform-origin: 25% 55%;
+  filter: drop-shadow(0 6px 5px rgba(60, 30, 20, .25)); transition: transform .2s ease, opacity .25s ease; }
+.tea-spoon.aim { transform: rotate(-8deg); }
+.tea-spoon.tip { transform: rotate(32deg); }
+.tea-spoon.fade { opacity: 0; }
+
+/* a pour */
+.tea-stream {
+  position: absolute; z-index: 6; border-radius: 6px; pointer-events: none;
+  transform-origin: 50% 0; transform: scaleY(0);
+  box-shadow: inset 2px 0 0 rgba(255, 255, 255, .35);
+}
+.tea-stream.behind { z-index: 1; }
+.tea-stream.go { animation: teaPour .3s ease-in forwards; }
+.tea-stream.stop { transform-origin: 50% 100%; animation: teaStop .26s ease-out forwards; }
+@keyframes teaPour { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes teaStop { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+
+/* the orders */
+.tea-bar {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  width: min(100%, 760px);
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #efe3cc;
+  box-shadow: inset 0 0 0 3px #d8c4a2;
+}
+.tea-slot {
+  flex: 1 1 180px; display: flex; align-items: center; gap: 10px;
+  padding: 6px 10px; border-radius: 12px;
+  background: #fbf5ea; box-shadow: inset 0 0 0 2px #e2d2b4;
+  transition: background .3s, box-shadow .3s;
+}
+.tea-slot.done { background: #e6efd9; box-shadow: inset 0 0 0 2px #9cb68a; }
+.tea-mini {
+  position: relative; flex: none; width: 64px; aspect-ratio: 205 / 158;
+  border-radius: 10px; background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(150, 120, 90, .08) 6px 12px);
+  outline: 2px dashed #cdb894; outline-offset: -2px;
+}
+.tea-slot.done .tea-mini { outline-color: transparent; background: none; }
+.tea-cupmini { left: 0; top: 0; width: 100%; height: 100%; animation: teaFresh .4s ease; }
+.tea-order { display: flex; flex-direction: column; line-height: 1.1; font-family: var(--hand); color: var(--ink); }
+.tea-order b { font-size: 20px; font-weight: 400; color: var(--forest); }
+.tea-order span { font-size: 17px; }
+.tea-slot.done .tea-order span::after { content: ' ✓'; color: #5f8a5a; }
+
+.tea-finale { display: flex; flex-direction: column; align-items: center; gap: 12px; animation: teaFresh .6s ease; }
+.tea-finale img { width: min(100%, calc((94vh - 220px) * 1492 / 1054)); border-radius: 14px;
+  box-shadow: 0 0 0 3px #6b4f45, 0 10px 24px rgba(60, 30, 20, .25); }
+.tea-cheers { margin: 0; font-family: var(--hand); font-size: 28px; color: var(--forest); text-align: center; }
