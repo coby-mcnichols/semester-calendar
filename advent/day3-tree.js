@@ -162,13 +162,23 @@ Advent.day(3, {
       if (key === 'tree') {
         empty.classList.add('hidden');
         const t = img['tree-' + choice.tree];
-        whenLoaded(t, () => { readTree(t); layoutLights(); draw(performance.now()); });
+        whenLoaded(t, () => { readTree(t); decorate(); });
+      } else if (key === 'tinsel') {
+        whenLoaded(img['tinsel-' + choice.tinsel], decorate);
       } else if (key === 'lights') {
-        layoutLights();
+        decorate();
       } else if (key === 'topper') {
         topper.src = ART + choice.topper + '.png';
         topper.className = 'dt-topper dt-topper-' + choice.topper;
       }
+      draw(performance.now());
+    }
+
+    // lay out the lights and tinsel again, leaving out bulbs the tinsel covers
+    function decorate() {
+      layoutLights();
+      buildTinsel();
+      bulbs.forEach((b) => { if (!b.wire) b.hidden = underTinsel(b.x, b.y); });
       draw(performance.now());
     }
 
@@ -262,13 +272,52 @@ Advent.day(3, {
       g.globalCompositeOperation = 'source-atop';
       // lights first, so the tinsel drapes over the wire
       drawLights(now);
-      if (choice.tinsel) drawTinsel();
+      if (tinsel) {
+        g.save();
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.shadowColor = 'rgba(0, 0, 0, .45)';
+        g.shadowOffsetY = 2 * RES;
+        g.drawImage(tinsel, 0, 0);
+        g.restore();
+      }
       g.globalCompositeOperation = 'source-over';
     }
 
-    function drawTinsel() {
+    // the tinsel is drawn once into its own layer, made solid, and remembered as a mask
+    // so the bulbs underneath it can be left out
+    let tinsel = null, tinselMask = null;
+    function buildTinsel() {
+      tinsel = null; tinselMask = null;
       const ti = img['tinsel-' + choice.tinsel];
-      if (!ti.complete || !rows) return;
+      if (!choice.tinsel || !rows || !ti.complete) return;
+      const c = document.createElement('canvas');
+      c.width = cv.width; c.height = cv.height;
+      const tg = c.getContext('2d');
+      tg.imageSmoothingEnabled = false;
+      tg.setTransform(RES, 0, 0, RES, 0, 0);
+      for (let i = 0; i < 3; i++) drawTinsel(tg, ti);   // stacked so it's no longer see-through
+      const d = tg.getImageData(0, 0, c.width, c.height).data;
+      tinselMask = new Uint8Array(SW * SH);
+      for (let y = 0; y < SH; y++) {
+        for (let x = 0; x < SW; x++) {
+          if (d[((y * RES) * c.width + x * RES) * 4 + 3] > 40) tinselMask[y * SW + x] = 1;
+        }
+      }
+      tinsel = c;
+    }
+
+    function underTinsel(x, y) {
+      if (!tinselMask) return false;
+      for (let dy = -3; dy <= 6; dy++) {
+        for (let dx = -3; dx <= 3; dx++) {
+          const xx = Math.round(x + dx), yy = Math.round(y + dy);
+          if (xx >= 0 && yy >= 0 && xx < SW && yy < SH && tinselMask[yy * SW + xx]) return true;
+        }
+      }
+      return false;
+    }
+
+    function drawTinsel(g, ti) {
       // the twisty piece, twice: a swag across the top half and another, mirrored, lower down
       [[0.31, 1, -0.14], [0.63, -1, 0.12]].forEach(([fy, flip, rot]) => {
         const y = SH * fy;
@@ -297,7 +346,7 @@ Advent.day(3, {
         }
       }
       for (const b of bulbs) {
-        if (b.wire) continue;
+        if (b.wire || b.hidden) continue;
         const tw = 0.55 + 0.45 * Math.sin(T * 2.2 + b.ph);
         const x = Math.round(b.x), y = Math.round(b.y);
         // glow
