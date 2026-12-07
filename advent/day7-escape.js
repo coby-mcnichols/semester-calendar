@@ -3,7 +3,7 @@
 Advent.day(7, {
   title: 'Day 7 · Escape Room',
   mount(root, A) {
-    const PASS = 70;
+    const PASS = 60;
     // The puzzle values.
     const P = {
       count: {
@@ -41,7 +41,7 @@ Advent.day(7, {
     function titleCard() {
       view.innerHTML = '';
       const big = A.el('p', 'big', 'ESCAPE ROOM');
-      const sub = A.el('h3', '', 'Get 70% to pass Santa’s Aptitude Test');
+      const sub = A.el('h3', '', 'Get ' + PASS + '% to pass Santa’s Aptitude Test');
       view.append(A.el('div', 'lock', '🎅🔒🦌'), big, sub,
         A.el('div', 'note', 'Count · Track · Angle · Tempo · Split'));
       const go = A.el('button', 'btn', 'Begin');
@@ -411,7 +411,7 @@ Advent.day(7, {
       view.append(
         A.el('div', 'lock', passed ? '🎁🔓🎁' : '❄️🔒❄️'),
         A.el('p', 'big', total + '%'),
-        A.el('h3', '', passed ? 'You escaped! Santa’s Aptitude Test: PASSED' : 'Still locked in… you need 70% to pass'),
+        A.el('h3', '', passed ? 'You escaped! Santa’s Aptitude Test: PASSED' : 'Still locked in… you need ' + PASS + '% to pass'),
       );
       const table = A.el('table');
       for (const r of results) {
@@ -420,14 +420,24 @@ Advent.day(7, {
         table.appendChild(tr);
       }
       view.appendChild(table);
-      const again = A.el('button', 'btn' + (passed ? '' : ' red'), passed ? 'Back to the calendar' : 'Try again');
+      if (passed) view.appendChild(A.el('h3', 'reward', 'Santa hands you a book as your reward 📖'));
+      const again = A.el('button', 'btn' + (passed ? '' : ' red'), passed ? 'Open the book' : 'Try again');
       again.type = 'button';
-      again.addEventListener('click', () => (passed ? A.close() : titleCard()));
+      again.addEventListener('click', () => (passed ? openBook() : titleCard()));
       view.appendChild(again);
       if (passed) A.celebrate(4000);
     }
 
+    // the reward: the sketchbook of our moments (advent/day7-sketchbook.js)
+    function openBook() {
+      view.remove();
+      document.getElementById('panel').classList.add('wide');
+      cleanups.push(Sketchbook.mount(root, A));
+    }
+
     intro();
-    return () => { alive = false; cleanups.forEach((f) => f()); };
+    // test hook: jump to the result screen with made-up scores
+    window.door7 = { finish: (pts) => finish(pts.map((p, i) => ({ name: 'Test ' + (i + 1), human: '', pts: p }))) };
+    return () => { alive = false; cleanups.forEach((f) => f()); delete window.door7; };
   },
 });
