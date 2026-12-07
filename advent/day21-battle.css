@@ -1,0 +1,181 @@
+/* Day 21: the battle. The walk is a 16:9 stage; the battle is laid out like Pokémon Showdown, with the
+   field (the same stage) on the left, the choices under it, and the battle log on the right.
+   Inside the stage, things are placed in % of it and sized in cqw of the stage; outside it, in cqw of .sd. */
+.sd {
+  width: min(100%, 980px, calc((94vh - 150px) * 16 / 9));
+  min-width: min(100%, 320px);
+  margin: 0 auto;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Pixelify Sans', 'Nunito', sans-serif;
+  font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'clig' 0;
+  color: #2c2a3a;
+}
+.sd img { display: block; image-rendering: pixelated; }
+.sd [hidden] { display: none !important; }
+.sd-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  container-type: inline-size;
+  border-radius: 1cqw; background: #1d1b33;
+  box-shadow: 0 0 0 .5cqw #2c2a3a, 0 1.4cqw 3cqw rgba(20, 15, 40, .35);
+}
+.sd-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sd-hint { text-align: center; font-size: 1.4cqw; color: #6a6480; margin-top: 1cqw; }
+
+/* a picture: fills its box; if she hasn't drawn it, a named box */
+.sd-sprite { position: absolute; display: flex; align-items: flex-end; justify-content: center; }
+.sd-sprite img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.sd-todo {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center;
+  border: .3cqw dashed rgba(44, 42, 58, .55); border-radius: 1cqw; background: rgba(255, 255, 255, .45);
+  font-size: 1.6cqw; font-weight: 600; padding: .5cqw; box-sizing: border-box;
+}
+
+/* ---------- the walk ---------- */
+.sd-walk .sd-bg { object-position: 50% 29%; }
+.sd-coby { left: 53%; top: 49%; width: 3%; height: 8.5%; }
+.sd-melka { left: 53%; top: 102%; width: 3%; height: 8.5%; }
+.sd-mirror img { transform: scaleX(-1); }
+.sd-bang {
+  position: absolute; left: 54.5%; top: 43%; transform: translateX(-50%);
+  font-size: 1.8cqw; font-weight: 700; line-height: 1; color: #c8443a;
+  background: #fbf3dd; border: .25cqw solid #2c2a3a; border-radius: .5cqw; padding: .15cqw .6cqw;
+}
+.sd-text { position: absolute; left: 17%; top: 3%; width: 66%; aspect-ratio: 1140 / 278; z-index: 5; }
+.sd-boxart { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sd-line {
+  position: absolute; left: 6%; right: 7%; top: 18%; margin: 0;
+  font-size: 2.5cqw; line-height: 1.3; font-weight: 600;
+}
+.sd-more { position: absolute; right: 4.5%; bottom: 14%; width: 3.6%; }
+.sd-stage:has(.sd-more:not([hidden])) { cursor: pointer; }
+
+/* the cut: four bands */
+.sd-wipe { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; z-index: 20; }
+.sd-band { flex: 1; visibility: hidden; background: #f3f6fb; }
+.sd-band.on { visibility: visible; }
+
+/* ---------- the battle page: field, choices, log ---------- */
+.sd:not(.sd-sd) .sd-controls, .sd:not(.sd-sd) .sd-log { display: none; }
+.sd.sd-sd {
+  display: grid; grid-template-columns: 68% 1fr; column-gap: 1.4cqw;
+  grid-template-areas: "stage log" "controls log" "hint hint";
+}
+.sd-sd .sd-stage { grid-area: stage; }
+.sd-sd .sd-hint { grid-area: hint; }
+
+/* ---------- the field ---------- */
+.sd-ground-foe { position: absolute; left: 55%; top: 38%; width: 36%; }
+.sd-ground-mine { position: absolute; left: 2%; top: 68%; width: 42%; }
+.sd-foe { left: 61%; top: 10%; width: 24%; height: 38%; }
+.sd-mine { left: 9%; top: 30%; width: 28%; height: 50%; }
+.sd-foe img, .sd-mine img { height: auto; max-width: none; object-fit: fill; }
+.sd-foe, .sd-mine { overflow: visible; }
+.sd-trainer-foe { left: 67%; top: 12%; width: 12%; height: 34%; }
+.sd-trainer-mine { left: 15%; top: 38%; width: 15%; height: 42%; }
+
+/* the bar above each creature */
+.sd-stat {
+  position: absolute; z-index: 3; width: 27%; box-sizing: border-box; padding: .6cqw .9cqw .5cqw;
+  background: rgba(251, 243, 221, .93); border: .3cqw solid #4a4370; border-radius: .9cqw;
+}
+.sd-stat-foe { left: 57%; top: 3%; }
+.sd-stat-mine { left: 5%; top: 18%; }
+.sd-stat-top { display: flex; align-items: center; gap: .6cqw; }
+.sd-stat-name { font-size: 2.2cqw; }
+.sd-stat-lv { margin-left: auto; font-size: 1.7cqw; font-weight: 800; font-family: 'Nunito', sans-serif; }
+.sd-dizzy { width: 2.6cqw; }
+.sd-bar { position: relative; margin: .4cqw 0 .2cqw; }
+.sd-bar img { width: 100%; }
+.sd-bar-empty { position: absolute; inset: 0; height: 100%; }
+.sd-stat-hp { display: block; text-align: right; font-size: 1.5cqw; font-weight: 800; font-family: 'Nunito', sans-serif; white-space: pre; }
+
+/* each side's team in a corner */
+.sd-team {
+  position: absolute; z-index: 3; display: flex; align-items: center; gap: .4cqw;
+  background: rgba(251, 243, 221, .85); border: .25cqw solid #4a4370; border-radius: .8cqw; padding: .3cqw .8cqw;
+  font-size: 1.8cqw;
+}
+.sd-team b { margin-right: .4cqw; }
+.sd-team-foe { right: 2%; bottom: 3%; }
+.sd-team-mine { right: 2%; bottom: 3%; }
+.sd-team-foe { left: 2%; right: auto; top: 3%; bottom: auto; }
+.sd-icon { position: relative; width: 4cqw; height: 4cqw; flex: none; }
+.sd-icon.down { filter: grayscale(1); opacity: .4; }
+.sd-icon .sd-todo { font-size: 0; }
+.sd-unknown {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  border: .25cqw dashed #8a82a8; border-radius: 50%; color: #8a82a8; font-weight: 700; font-size: 2cqw;
+  width: 3.2cqw; height: 3.2cqw; margin: 0 .4cqw;
+}
+
+/* her pop-ups, centred over the field */
+.sd-pop { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); width: 22%; z-index: 8; visibility: hidden; }
+.sd-pop.on { visibility: visible; }
+.sd-pop img { width: 100%; }
+.sd-banner { position: absolute; left: 50%; top: 26%; transform: translateX(-50%); width: 44%; z-index: 9; }
+.sd-banner img { width: 100%; }
+
+/* the ending card */
+.sd-panel {
+  position: absolute; inset: 22% 18%; z-index: 10;
+  background: rgba(251, 243, 221, .97); border: .45cqw solid #4a4370; border-radius: 1.4cqw;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw;
+  padding: 2cqw; box-sizing: border-box;
+}
+.sd-big { margin: 0; font-size: 3.8cqw; font-weight: 700; color: #8c2b22; text-align: center; }
+.sd-imgbtn { all: unset; cursor: pointer; display: block; }
+.sd-imgbtn img { width: 100%; }
+.sd-imgbtn:active { transform: translateY(.3cqw); }
+.sd-imgbtn:focus-visible { outline: .4cqw solid #e8b04a; outline-offset: .3cqw; border-radius: 1cqw; }
+.sd-panel .sd-imgbtn { width: 34cqw; }
+
+/* her type pills */
+.sd-pill { position: relative; width: 8cqw; flex: none; }
+.sd-pill img { width: 100%; }
+.sd-pill b {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 1.25cqw; font-weight: 700; color: #fff; text-shadow: 0 .12cqw 0 rgba(0, 0, 0, .45);
+}
+
+/* ---------- the choices under the field ---------- */
+.sd-controls { grid-area: controls; padding-top: 1.4cqw; min-height: 15.5cqw; }
+.sd-prompt { margin: 0 0 .7cqw; font-size: 1.7cqw; font-weight: 700; }
+.sd-row { display: flex; align-items: center; gap: .8cqw; margin-bottom: .55cqw; }
+.sd-label { width: 4.6cqw; flex: none; font-size: 1.2cqw; font-weight: 700; color: #6a6480; }
+.sd-btns { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: .5cqw; }
+.sd-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; min-height: 3.6cqw; padding: .35cqw .6cqw;
+  display: flex; align-items: center; gap: .5cqw; font-size: 1.3cqw; line-height: 1.15;
+  background: #fbf3dd; border: .25cqw solid #4a4370; border-radius: .7cqw;
+}
+.sd-btn:hover:not(:disabled), .sd-btn:focus-visible { background: #fff; border-color: #c8443a; }
+.sd-btn:active:not(:disabled) { transform: translateY(.15cqw); }
+.sd-btn:disabled { opacity: .4; cursor: default; }
+.sd-btn small { display: block; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1cqw; color: #6a6480; }
+.sd-movebtn {
+  flex-direction: column; align-items: flex-start; justify-content: center; gap: .25cqw;
+  border-color: var(--type); background: color-mix(in srgb, var(--type) 16%, #fbf3dd);
+}
+.sd-movebtn:hover:not(:disabled) { background: color-mix(in srgb, var(--type) 30%, #fff); border-color: var(--type); }
+.sd-movebtn .sd-pill { width: 5.6cqw; }
+.sd-movebtn .sd-pill b { font-size: .9cqw; }
+.sd-switchtext { display: flex; flex-direction: column; min-width: 0; }
+.sd-switchbtn .sd-icon { width: 2.8cqw; height: 2.8cqw; }
+.sd-treat { width: 2.2cqw; flex: none; }
+.sd-bagbtn small { margin-left: auto; }
+.sd-runbtn { justify-content: center; }
+
+/* ---------- the battle log ---------- */
+.sd-log {
+  grid-area: log; contain: size; overflow-y: auto;
+  background: #fbf3dd; border: .35cqw solid #4a4370; border-radius: 1cqw; padding: .9cqw 1.1cqw;
+  font-family: 'Nunito', sans-serif; font-weight: 600; font-size: 1.25cqw; line-height: 1.35; user-select: text;
+}
+.sd-log p { margin: 0 0 .35cqw; }
+.sd-log .sd-turn {
+  margin: .8cqw 0 .4cqw; padding-bottom: .2cqw; border-bottom: .15cqw solid #c9bfa6;
+  font-family: 'Pixelify Sans', sans-serif; font-size: 1.5cqw; font-weight: 700;
+}
+.sd-log .sd-chat { color: #8c2b22; font-weight: 800; }
