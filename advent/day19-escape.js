@@ -1,20 +1,33 @@
 /* Day 19: escape room, a third round of doors 7 and 13 with new puzzles.
-   Five estimation tests, each scored out of 100; the average must reach 70. */
+   Two days in one: ten estimation tests (two rounds of five), each scored out of 100;
+   the average must reach 70. */
 Advent.day(19, {
   title: 'Day 19 · Escape Room',
   mount(root, A) {
     const PASS = 70;
-    // The puzzle values.
-    const P = {
-      count: {
-        n: 45,
-        dots: [[256.7,252.6],[510.4,114],[335.1,300.4],[410.9,321.7],[397.3,301.6],[680.9,372.6],[488.1,208.5],[568.7,83.1],[475,435.4],[411.4,142.2],[640.5,372.1],[674.8,219.2],[415.3,273.3],[304.4,142.6],[596.2,117.5],[81.2,217.8],[331.7,59.7],[190.2,300.3],[60.3,345.5],[128.5,105.6],[643.2,181.8],[274.8,139.9],[450.8,102.9],[191.3,176.7],[402.1,90.5],[258.7,322.9],[381.2,367.4],[620,420.1],[161.2,140.8],[660.4,81.7],[569.4,115.9],[294.8,102.9],[694.1,384.6],[279.6,83.1],[462.5,376.8],[231.6,259.5],[301.8,203.3],[268.7,305.6],[127.5,130.2],[618,328.5],[127.2,296.6],[195.1,131.4],[336.5,101.3],[122.5,212.7],[662,126.8]],
+    // The puzzle values: two days in one (Perceptle #99, then #142).
+    const DAYS = [
+      {
+        count: {
+          n: 45,
+          dots: [[256.7,252.6],[510.4,114],[335.1,300.4],[410.9,321.7],[397.3,301.6],[680.9,372.6],[488.1,208.5],[568.7,83.1],[475,435.4],[411.4,142.2],[640.5,372.1],[674.8,219.2],[415.3,273.3],[304.4,142.6],[596.2,117.5],[81.2,217.8],[331.7,59.7],[190.2,300.3],[60.3,345.5],[128.5,105.6],[643.2,181.8],[274.8,139.9],[450.8,102.9],[191.3,176.7],[402.1,90.5],[258.7,322.9],[381.2,367.4],[620,420.1],[161.2,140.8],[660.4,81.7],[569.4,115.9],[294.8,102.9],[694.1,384.6],[279.6,83.1],[462.5,376.8],[231.6,259.5],[301.8,203.3],[268.7,305.6],[127.5,130.2],[618,328.5],[127.2,296.6],[195.1,131.4],[336.5,101.3],[122.5,212.7],[662,126.8]],
+        },
+        track: { x0: 127.78, vx: 315.02, vy: 535.28, T: 1.1895, landingX: 502.5, g: 900 },
+        angle: { target: 200, frame: 12.9, stripes: [13.0, 157.2, 74.7] },
+        tempo: { bpm: 82 },
+        split: { num: 9, den: 13, fromLeft: true },
       },
-      track: { x0: 127.78, vx: 315.02, vy: 535.28, T: 1.1895, landingX: 502.5, g: 900 },
-      angle: { target: 200, frame: 12.9, stripes: [13.0, 157.2, 74.7] },
-      tempo: { bpm: 82 },
-      split: { num: 9, den: 13, fromLeft: true },
-    };
+      {
+        count: { n: 59, dots: [[439.4,384.2],[480.4,404.7],[109.7,292.2],[442.3,262.7],[216.5,194.9],[610.6,416.5],[612.0,223.5],[333.0,371.0],[327.3,57.7],[442.7,125.2],[127.8,386.4],[408.8,341.3],[88.6,363.0],[558.7,166.1],[284.2,257.1],[359.0,251.1],[243.0,330.3],[336.7,147.0],[570.8,137.1],[536.1,267.7],[730.1,65.6],[710.2,164.0],[627.8,105.1],[363.8,367.8],[528.2,419.7],[242.1,208.6],[462.7,362.8],[709.4,234.6],[420.3,101.8],[360.5,76.0],[700.9,62.1],[475.0,309.8],[148.3,427.1],[267.2,301.2],[611.1,111.3],[488.8,231.9],[368.2,175.8],[410.6,250.4],[195.0,393.1],[579.1,307.6],[529.5,250.3],[439.9,323.7],[391.7,123.8],[438.6,93.5],[579.9,387.9],[637.0,146.6],[606.6,328.3],[543.6,319.4],[671.4,372.0],[572.4,367.4],[704.5,122.3],[397.8,143.7],[490.1,359.0],[534.1,148.9],[559.7,391.4],[204.7,241.7],[664.4,428.7],[279.2,345.6],[712.2,322.6]] },
+        track: { x0: 127.93, vx: 286.05, vy: 573.98, T: 1.2755, landingX: 492.79, g: 900 },
+        angle: { target: 291, frame: 14.05, stripes: [25.5, -40.5] },
+        tempo: { bpm: 78 },
+        split: { num: 7, den: 12, fromLeft: false },
+      },
+    ];
+    const TOTAL = DAYS.length * 5;
+    let P = DAYS[0], testNo = 0;
+    const stepLabel = (name) => 'TEST ' + (++testNo) + ' OF ' + TOTAL + ' · ' + name;
     const GROUND = 450, LX1 = 100, LX2 = 700, LY = 250;
     const C = { ink: '#3a2c24', dim: '#a09080', signal: '#c8443a', good: '#3f8a5a', faint: '#eadfca', gold: '#e8b64a', snow: '#ffffff', ice: '#b9cde0' };
     const BAUBLES = ['#c8443a', '#3f8a5a', '#e8b64a', '#c8443a', '#5b8fc9'];
@@ -30,7 +43,7 @@ Advent.day(19, {
       view.innerHTML = '';
       view.append(
         A.el('div', 'lock', '🎄🔒🎄'),
-        A.el('div', 'note', 'Five tiny tests of Christmas instinct'),
+        A.el('div', 'note', 'Ten tiny tests of Christmas instinct'),
       );
       const play = A.el('button', 'btn red', '▶  Play');
       play.type = 'button';
@@ -43,7 +56,7 @@ Advent.day(19, {
       const big = A.el('p', 'big', 'ESCAPE ROOM');
       const sub = A.el('h3', '', 'Get 70% to pass Santa’s Aptitude Test');
       view.append(A.el('div', 'lock', '🎅🔒🦌'), big, sub,
-        A.el('div', 'note', 'Count · Track · Angle · Tempo · Split'));
+        A.el('div', 'note', 'Count · Track · Angle · Tempo · Split, twice'));
       const go = A.el('button', 'btn', 'Begin');
       go.type = 'button';
       go.addEventListener('click', () => runAll());
@@ -139,7 +152,7 @@ Advent.day(19, {
 
     /* ---------- 1. count ---------- */
     async function testCount() {
-      stage('TEST 1 OF 5 · COUNT', 'Baubles will flash for two seconds. How many were there?');
+      stage(stepLabel('COUNT'), 'Baubles will flash for two seconds. How many were there?');
       text('ready when you are', 400, 250, 30, C.dim);
       await button('Start');
       await countdown();
@@ -171,7 +184,7 @@ Advent.day(19, {
 
     /* ---------- 2. track ---------- */
     async function testTrack() {
-      stage('TEST 2 OF 5 · TRACK', 'Watch the bauble. It vanishes mid-flight. Click where it will land.');
+      stage(stepLabel('TRACK'), 'Watch the bauble. It vanishes mid-flight. Click where it will land.');
       const t = P.track;
       const at = (s) => ({ x: t.x0 + t.vx * s, y: GROUND - t.vy * s + 0.5 * t.g * s * s });
       // a snowbank for the ground, with its top edge exactly on GROUND
@@ -218,7 +231,7 @@ Advent.day(19, {
     /* ---------- 3. angle ---------- */
     async function testAngle() {
       const a = P.angle, CX = 400, CY = 265, R = 170, D = Math.PI / 180;
-      stage('TEST 3 OF 5 · ANGLE', 'Drag the handle ' + a.target + '° counterclockwise from the dashed line. Letting go locks it in.');
+      stage(stepLabel('ANGLE'), 'Drag the handle ' + a.target + '° counterclockwise from the dashed line. Letting go locks it in.');
       const dir = (deg) => ({ x: Math.cos(deg * D), y: -Math.sin(deg * D) });
       const norm = (d) => ((d % 360) + 360) % 360;
       function draw(rel, showTarget) {
@@ -266,7 +279,7 @@ Advent.day(19, {
     /* ---------- 4. tempo ---------- */
     async function testTempo() {
       const T = 60000 / P.tempo.bpm;
-      stage('TEST 4 OF 5 · TEMPO', 'Four beats will play, then silence. Keep the beat going: tap 8 more times (click or Space).');
+      stage(stepLabel('TEMPO'), 'Four beats will play, then silence. Keep the beat going: tap 8 more times (click or Space).');
       let audio = null;
       try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* no sound */ }
       const click = (hi) => {
@@ -354,7 +367,7 @@ Advent.day(19, {
     async function testSplit() {
       const s = P.split, frac = s.num / s.den, side = s.fromLeft ? 'left' : 'right';
       const target = s.fromLeft ? LX1 + frac * (LX2 - LX1) : LX2 - frac * (LX2 - LX1);
-      stage('TEST 5 OF 5 · SPLIT', 'Mark the point ' + s.num + '/' + s.den + ' of the way from the ' + side + ' end. Letting go locks it in.');
+      stage(stepLabel('SPLIT'), 'Mark the point ' + s.num + '/' + s.den + ' of the way from the ' + side + ' end. Letting go locks it in.');
       const base = () => {
         clear();
         // a ribbon with a gold star at each end
@@ -390,14 +403,17 @@ Advent.day(19, {
     /* ---------- run ---------- */
     async function runAll() {
       const results = [];
-      for (const test of [testCount, testTrack, testAngle, testTempo, testSplit]) {
+      testNo = 0;
+      for (const [d, day] of DAYS.entries()) for (const test of [testCount, testTrack, testAngle, testTempo, testSplit]) {
+        P = day;
         const r = await test();
         if (!alive) return;
+        if (d > 0) r.name += ' ' + (d + 1);
         results.push(r);
         instr.textContent = r.human;
         const tag = A.el('div', 'score', '⭐ ' + r.pts + ' / 100 ⭐');
         controls.appendChild(tag);
-        await button(results.length < 5 ? 'Next test' : 'See if you escaped', results.length < 5 ? '' : 'red');
+        await button(results.length < TOTAL ? 'Next test' : 'See if you escaped', results.length < TOTAL ? '' : 'red');
         tag.remove();
         cleanups.splice(0).forEach((f) => f());
       }
