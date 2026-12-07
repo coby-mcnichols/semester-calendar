@@ -1,0 +1,68 @@
+/* Day 10: Hungry Habbi. Everything is sized in cqw of .hab. */
+.hab {
+  width: min(100%, 620px, calc((94vh - 150px) * 0.74));
+  min-width: min(100%, 320px);
+  margin: 0 auto;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Pixelify Sans', 'Nunito', sans-serif;
+  color: #4a2a1c;
+}
+.hab img { display: block; image-rendering: auto; }
+
+.hab-top { position: relative; }
+.hab-garland { width: 100%; }
+.hab-scores {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: -2cqw 1cqw 1.5cqw;
+}
+.hab-panel { position: relative; }
+.hab-score { width: 36cqw; }
+.hab-best { width: 42cqw; }
+.hab-panel img { width: 100%; }
+.hab-num {
+  position: absolute; color: #fbe3c0; font-weight: 700; line-height: 1;
+  font-size: 6.4cqw;
+}
+.hab-score .hab-num { left: 61%; top: 49%; transform: translateY(-50%); }
+.hab-best .hab-num { left: 52%; top: 52%; }
+
+.hab-board {
+  position: relative; width: 100%; aspect-ratio: 873 / 887;
+  border-radius: 1.6cqw; overflow: hidden;
+  box-shadow: 0 0 0 .6cqw #4a2a1c, 0 1.6cqw 3cqw rgba(40, 20, 10, .3);
+  touch-action: none;
+}
+.hab-room, .hab-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hab-canvas { image-rendering: pixelated; }
+
+.hab-over { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+.hab-over.on { display: flex; background: rgba(40, 20, 10, .35); }
+.hab-card {
+  width: 70%; padding: 3cqw 4cqw 3.4cqw;
+  background: #fbf0dc; border: .9cqw solid #4a2a1c; border-radius: 2cqw;
+  box-shadow: inset 0 0 0 .6cqw #e8c9a0;
+  display: flex; flex-direction: column; align-items: center; gap: 1.4cqw;
+  text-align: center; font-size: 3.6cqw; line-height: 1.25;
+}
+.hab-card p { margin: 0; }
+.hab-n, .hab-num { font-family: 'Nunito', sans-serif; font-weight: 900; }
+.hab-big { font-size: 5.2cqw; font-weight: 700; color: #8c2b22; }
+.hab-tap { color: #9a6a4a; font-size: 3.2cqw; cursor: pointer; }
+.hab-cardpic { width: 46%; }
+.hab-long { width: 100%; }
+.hab-over.end .hab-card { width: 82%; }
+.hab-cuddle { width: 84%; border-radius: 1.4cqw; border: .6cqw solid #4a2a1c; }
+.hab-over:has(.hab-tap) { cursor: pointer; }
+
+.hab-btns { display: flex; justify-content: center; gap: 3cqw; margin-top: 2.6cqw; }
+.hab-btn {
+  all: unset; cursor: pointer; width: 30cqw;
+}
+.hab-card .hab-btn { width: 40%; }
+.hab-btn img { width: 100%; }
+.hab-btn:active { transform: translateY(.4cqw); }
+.hab-btn:disabled { opacity: .45; cursor: default; }
+.hab-btn:focus-visible { outline: .6cqw solid #e8b04a; outline-offset: .4cqw; border-radius: 2cqw; }
+.hab-hint { text-align: center; font-size: 3cqw; color: #8a6450; margin-top: 1.6cqw; }
