@@ -1,0 +1,83 @@
+/* Day 8: the Christmas market checkpoint. Everything is placed in % of a 1600 x 900 stage,
+   and text is sized in cqw (1cqw = 16 stage px), so it all scales together. */
+.ckp { display: flex; flex-direction: column; align-items: center; gap: 6px; user-select: none; -webkit-user-select: none; }
+.ckp-stage {
+  position: relative;
+  width: min(100%, calc((94vh - 140px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1d1412;
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px #4a302a, 0 10px 24px rgba(40, 20, 15, .3);
+  container-type: inline-size;
+  touch-action: none;
+  font-family: 'Pixelify Sans', monospace;
+  color: #3a2320;
+}
+.ckp-stage:fullscreen { width: 100vw; height: 100vh; max-width: none; border-radius: 0; }
+.ckp-stage img { image-rendering: pixelated; -webkit-user-drag: none; user-select: none; }
+.ckp-abs { position: absolute; }
+.ckp-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ckp-clip { position: absolute; overflow: hidden; }
+.ckp-clip > img { position: absolute; }
+.ckp-hidden { display: none !important; }
+
+/* the three left panels and the desk */
+.ckp-desk-bg, .ckp-out-bg { position: absolute; }
+
+/* things you can press */
+.ckp-btn { cursor: pointer; }
+.ckp-btn.off { cursor: default; filter: grayscale(.55) brightness(.8); }
+.ckp-ring { cursor: pointer; }
+
+/* papers on the desk */
+.ckp-doc { position: absolute; cursor: grab; filter: drop-shadow(0 .25cqw .3cqw rgba(30, 15, 10, .45)); }
+.ckp-doc.held { cursor: grabbing; filter: drop-shadow(0 .9cqw .8cqw rgba(30, 15, 10, .45)); }
+.ckp-doc > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ckp-doc .ckp-mark { position: absolute; pointer-events: none; }
+.ckp-stage.inspecting, .ckp-stage.inspecting .ckp-doc { cursor: help; }
+
+/* the stamps */
+.ckp-stamp { position: absolute; cursor: pointer; transition: transform .08s; }
+.ckp-stamp:active { transform: translateY(6%); }
+
+/* the speech bubble */
+.ckp-bubble-img { position: absolute; transform: scaleY(-1); }
+.ckp-say { position: absolute; font-size: 1.18cqw; line-height: 1.2; overflow: hidden; color: #3a2320; }
+.ckp-who { display: block; font-weight: 700; font-size: .98cqw; color: #8a3b2e; margin-bottom: .2cqw; }
+.ckp-more { position: absolute; font-size: 1.2cqw; color: #8a3b2e; }
+.ckp-hint { position: absolute; font-size: 1.05cqw; color: #f4e6cf; text-shadow: 0 .12cqw 0 #2a1512; text-align: center; pointer-events: none; }
+
+/* money and counters, on the plaque */
+.ckp-plaque-text { position: absolute; font-size: 1.7cqw; font-weight: 700; color: #f6dcb2; text-shadow: 0 .12cqw 0 #2a1512; text-align: center; pointer-events: none; }
+.ckp-date { position: absolute; font-size: 1.15cqw; color: #f6e8d2; text-shadow: 0 .12cqw 0 #2a1512; pointer-events: none; }
+
+/* choices */
+.ckp-choices { position: absolute; display: flex; flex-direction: column; gap: .7cqw; align-items: stretch; z-index: 1200; }
+.ckp-choice {
+  font: inherit; font-size: 1.5cqw; padding: .55cqw 1.4cqw; cursor: pointer; text-align: left;
+  background: #f8e9d8; color: #3a2320; border: .25cqw solid #3a2320; border-radius: .4cqw;
+  box-shadow: 0 .3cqw 0 #3a2320;
+}
+.ckp-choice:hover, .ckp-choice:focus-visible { background: #fff3e6; outline: none; transform: translateY(-.1cqw); }
+
+/* covers: picking who you are, the black fade, the ending */
+.ckp-cover { position: absolute; inset: 0; z-index: 1100; }
+.ckp-black { position: absolute; inset: 0; background: #000; z-index: 1500; opacity: 0; pointer-events: none; transition: opacity .4s linear; }
+.ckp-black.on { opacity: 1; pointer-events: auto; }
+.ckp-black.slow { transition-duration: 1.6s; }
+.ckp-title { position: absolute; width: 100%; text-align: center; color: #fbeedc; text-shadow: 0 .2cqw 0 #2a1512, 0 0 1cqw rgba(0, 0, 0, .6); }
+.ckp-pick { font: inherit; position: absolute; cursor: pointer; text-align: center; color: #fbeedc; font-size: 2.2cqw; font-weight: 700; text-shadow: 0 .2cqw 0 #2a1512; }
+.ckp-pick img { width: 100%; display: block; }
+.ckp-pick:hover img, .ckp-pick:focus-visible img { transform: translateY(-3%); }
+.ckp-pick:focus-visible { outline: none; }
+.ckp-end-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1600;
+  color: #fbeedc; font-size: 3.6cqw; opacity: 0; transition: opacity 1.6s ease; pointer-events: none; }
+.ckp-end-text.on { opacity: 1; }
+.ckp-again { position: absolute; z-index: 1700; left: 50%; top: 72%; transform: translateX(-50%);
+  font: inherit; font-size: 1.4cqw; padding: .5cqw 1.4cqw; cursor: pointer; color: #fbeedc; background: transparent;
+  border: .2cqw solid #fbeedc; border-radius: .4cqw; }
+
+/* little buttons under the stage */
+.ckp-bar { display: flex; gap: 10px; }
+.ckp-bar button { font: 600 14px 'Nunito', sans-serif; padding: 4px 12px; border-radius: 8px; border: 2px solid #6b4f45; background: #fbf3e6; color: #4a302a; cursor: pointer; }
