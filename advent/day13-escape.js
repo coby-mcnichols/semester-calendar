@@ -260,7 +260,7 @@ Advent.day(13, {
       draw(answer, true);
       const d = Math.abs(norm(answer - a.target));
       const err = Math.min(d, 360 - d);
-      return { name: 'Angle', pts: points(err, 8), human: 'You made ' + Math.round(answer) + '°, off by ' + Math.round(err) + '°.' };
+      return { name: 'Angle', pts: points(err, 12), human: 'You made ' + Math.round(answer) + '°, off by ' + Math.round(err) + '°.' };
     }
 
     /* ---------- 4. tempo ---------- */
