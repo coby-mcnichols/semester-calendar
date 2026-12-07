@@ -36,7 +36,7 @@ Advent.day(18, {
       coby: {
         scale: 0.7, speed: 430, jump: 1090, gravity: 2700, maxFall: 1500,
         dash: 1150, dashTime: 0.2, dashCool: 0.4, coyote: 0.1, jumpBuffer: 0.12,
-        hurtTime: 0.35, invTime: 2.0,
+        hurtTime: 0.28, invTime: 2.0,
       },
       shot: { every: 0.13, speed: 1300, dmg: 1, charge: 1.0, chargeDmg: 7, superDmg: 30, meter: 50 },
       bubble: 6.5,                     // seconds of bubble shield from a present
@@ -447,7 +447,8 @@ Advent.day(18, {
       // aim: hold the mouse button to shoot at the pointer; with the keys, ↑ / ↓ plus a direction is diagonal
       if (mouse.down && canAct) {
         c.aimA = Math.atan2(mouse.y - (c.y - 70), mouse.x - c.x);
-        if (c.dash <= 0 && !locked) c.face = Math.cos(c.aimA) < 0 ? -1 : 1;
+        // he only turns to the pointer when standing still: walking, he faces the way he walks
+        if (c.dash <= 0 && !locked && !L && !R) c.face = Math.cos(c.aimA) < 0 ? -1 : 1;
       } else {
         const dx = (R ? 1 : 0) - (L ? 1 : 0);
         const dy = up ? -1 : (down && !c.on) ? 1 : 0;
@@ -493,7 +494,7 @@ Advent.day(18, {
       c.hurt = C.hurtTime; c.inv = C.invTime; c.dash = 0;
       hurtFlash = 0.35; lostAt = time;
       addFx('heart-pop', c.x, c.y - 150, { f0: 1, n: 1, life: 0.9, s: 0.9, vy: -60 });
-      c.vx = -c.face * 260; if (!c.on) c.vy = Math.min(c.vy, -380);
+      c.vx = 0; if (!c.on) c.vy = Math.min(c.vy, -300);   // a flinch on the spot, no sliding backwards
       shake = Math.max(shake, 10);
       addFx('heart-pop', c.x, c.y - 60, { f0: 2, n: 1, life: 0.25, s: 0.7 });
       if (form && form.on) form.laugh = 1.1;
