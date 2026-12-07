@@ -134,20 +134,30 @@ Advent.day(21, {
       stage.append(coby, melka, bang, textBox);
       textBox.hidden = true;
 
-      // she walks up the path behind him in small steps; each step swaps her back view with its
-      // mirror image, so her legs alternate
-      const STEPS = 18, FROM = 102, TO = 59;
-      for (let i = 0; i <= STEPS; i++) {
-        melka.style.top = (FROM + (TO - FROM) * i / STEPS) + '%';
+      // she comes up the sandy path from the bottom in small steps (each step swaps her back view with
+      // its mirror image, so her legs alternate), turns right at the bend, and walks across to him
+      const MS = TEST ? 40 : 240;
+      const UP = 14, X0 = 14, Y0 = 102, Y1 = 49;
+      melka.style.left = X0 + '%';
+      for (let i = 0; i <= UP; i++) {
+        melka.style.top = (Y0 + (Y1 - Y0) * i / UP) + '%';
         melka.classList.toggle('sd-mirror', i % 2 === 1);
-        await wait(TEST ? 40 : 260);
+        await wait(MS);
       }
       melka.classList.remove('sd-mirror');
+      set(melka, 'melka-side', 'Melka');   // her side view faces right
+      await wait(MS);
+      const ACROSS = 12, X1 = 49.5;
+      for (let i = 1; i <= ACROSS; i++) {
+        melka.style.left = (X0 + (X1 - X0) * i / ACROSS) + '%';
+        await wait(MS);
+      }
       await wait(400);
       bang.hidden = false;
       await wait(700);
       bang.hidden = true;
-      set(coby, 'coby-front', 'Coby');   // he turns round to her
+      set(coby, 'coby-side', 'Coby');   // he turns round to her, on his left
+      coby.classList.add('sd-mirror');
       await wait(500);
 
       textBox.hidden = false;
@@ -157,16 +167,30 @@ Advent.day(21, {
       await wipe(pickTeam);
     }
 
-    // the cut: the screen fills in four jumps, the scene changes, and it clears in four
+    // the cut into the battle, Pokémon style: the screen flashes dark three times, then eight bars
+    // close in from alternating sides in jumps until it's black; the battle is set up behind them,
+    // and the bars open again. All in jumps (stop-motion), no fades.
     async function wipe(next) {
       const w = A.el('div', 'sd-wipe');
-      const bands = [0, 1, 2, 3].map(() => w.appendChild(A.el('div', 'sd-band')));
+      const flash = w.appendChild(A.el('div', 'sd-flash'));
+      const bars = [];
+      for (let i = 0; i < 8; i++) {
+        const bar = w.appendChild(A.el('div', 'sd-wbar ' + (i % 2 ? 'sd-from-right' : 'sd-from-left')));
+        bar.style.top = (i * 12.5) + '%';
+        bars.push(bar);
+      }
+      const STEPS = 6, MS = TEST ? 20 : 70;
+      const reach = (k) => bars.forEach((bar) => { bar.style.width = (100 * k / STEPS) + '%'; });
       stage.appendChild(w);
-      for (const b of bands) { b.classList.add('on'); await wait(110); }
-      await wait(200);
+      for (let i = 0; i < 3; i++) {
+        flash.hidden = false; await wait(TEST ? 20 : 90);
+        flash.hidden = true; await wait(TEST ? 20 : 90);
+      }
+      for (let k = 1; k <= STEPS; k++) { reach(k); await wait(MS); }
+      await wait(TEST ? 50 : 350);
       next();
       stage.appendChild(w);
-      for (const b of bands) { b.classList.remove('on'); await wait(110); }
+      for (let k = STEPS - 1; k >= 0; k--) { reach(k); await wait(MS); }
       w.remove();
     }
 

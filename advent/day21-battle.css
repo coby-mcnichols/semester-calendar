@@ -35,7 +35,7 @@
 /* ---------- the walk ---------- */
 .sd-walk .sd-bg { object-position: 50% 29%; }
 .sd-coby { left: 53%; top: 49%; width: 3%; height: 8.5%; }
-.sd-melka { left: 53%; top: 102%; width: 3%; height: 8.5%; }
+.sd-melka { left: 14%; top: 102%; width: 3%; height: 8.5%; }
 .sd-mirror img { transform: scaleX(-1); }
 .sd-bang {
   position: absolute; left: 54.5%; top: 43%; transform: translateX(-50%);
@@ -51,10 +51,13 @@
 .sd-more { position: absolute; right: 4.5%; bottom: 14%; width: 3.6%; }
 .sd-stage:has(.sd-more:not([hidden])) { cursor: pointer; }
 
-/* the cut: four bands */
-.sd-wipe { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; z-index: 20; }
-.sd-band { flex: 1; visibility: hidden; background: #f3f6fb; }
-.sd-band.on { visibility: visible; }
+/* the cut into the battle: dark flashes, then bars closing from alternating sides */
+.sd-wipe { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+.sd-flash { position: absolute; inset: 0; background: #14121f; }
+.sd-flash[hidden] { display: none; }
+.sd-wbar { position: absolute; height: 12.6%; width: 0; background: #14121f; }
+.sd-from-left { left: 0; }
+.sd-from-right { right: 0; }
 
 /* ---------- the battle page: field, choices, log ---------- */
 .sd:not(.sd-sd) .sd-controls, .sd:not(.sd-sd) .sd-log { display: none; }
