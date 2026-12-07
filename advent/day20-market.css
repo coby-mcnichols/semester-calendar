@@ -1,0 +1,99 @@
+/* Day 20: A Day at the Christmas Market. A black 4:3 screen; everything is sized in cqw of it. */
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+.mkt { display: flex; justify-content: center; user-select: none; -webkit-user-select: none; }
+.mkt-screen {
+  position: relative;
+  width: min(100%, calc((94vh - 130px) * 4 / 3));
+  min-width: min(100%, 420px);
+  aspect-ratio: 4 / 3;
+  background: #000;
+  color: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  container-type: inline-size;
+  font: 400 3.4cqw/1.05 'VT323', ui-monospace, monospace;
+  box-shadow: 0 0 0 3px #3a2418, 0 10px 24px rgba(30, 15, 10, .35);
+}
+.mkt-screen * { box-sizing: border-box; }
+.mkt-line { white-space: pre-wrap; }
+.mkt-c { text-align: center; }
+.mkt-cursor { animation: mktblink 1s steps(1) infinite; }
+@keyframes mktblink { 50% { opacity: 0; } }
+.mkt-hint { color: #f0c9a6; margin-top: .6em; }
+.mkt-tap { cursor: pointer; }
+.mkt-melka { color: #ffd9b0; }
+
+.mkt-choices { display: flex; flex-direction: column; margin: .2em 0 .25em; }
+.mkt-choices.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2cqw; }
+.mkt-choice {
+  all: unset; display: flex; gap: .55em; cursor: pointer; color: #fff; padding: .02em 0;
+}
+.mkt-choice:hover, .mkt-choice:focus-visible { color: #ffcf8a; }
+.mkt-num { min-width: 1.4em; text-align: right; }
+
+/* ---------- title and help ---------- */
+.mkt-menu { display: flex; flex-direction: column; align-items: center; padding: 1.2cqw 2cqw; }
+.mkt-title { width: 96%; display: block; image-rendering: auto; }
+.mkt-divider { width: 94%; display: block; margin: .6cqw 0; }
+.mkt-framebody {
+  flex: 1; width: 100%; padding: 4cqw 9cqw 2cqw;
+  display: flex; flex-direction: column; justify-content: center; gap: .3em;
+  font-size: 4.4cqw;
+}
+.mkt-menu-list { margin: .8em 0 1.4em 2.2em; gap: .25em; }
+.mkt-gap { margin-bottom: .6em; }
+
+/* ---------- the game ---------- */
+.mkt-game { display: grid; grid-template-rows: 46% auto 1fr; }
+.mkt-scene { position: relative; overflow: hidden; border-bottom: .4cqw solid #8a5a34; }
+.mkt-spr { position: absolute; width: auto; transform: translateX(-50%); pointer-events: none; }
+.mkt-spr.flip { transform: translateX(-50%) scaleX(-1); }
+
+.mkt-status { padding: .6cqw 2cqw .4cqw; font-size: 2.7cqw; border-bottom: .4cqw solid #8a5a34; }
+.mkt-row { display: flex; justify-content: space-between; color: #f0c9a6; }
+.mkt-bars { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3cqw; margin: .2em 0; }
+.mkt-bar { display: flex; align-items: center; gap: .6em; }
+.mkt-barname { width: 6.2em; }
+.mkt-blocks { display: flex; gap: .3cqw; }
+.mkt-blocks i { width: 2.6cqw; height: 1.7cqw; background: #2a2420; }
+.b-health .on { background: #d8463c; }
+.b-warm .on { background: #f09a3a; }
+.b-sleep .on { background: #7fa6e0; }
+.b-happy .on { background: #f2c94c; }
+.mkt-bar.low .mkt-barname { color: #ff6b5e; animation: mktblink 1s steps(1) infinite; }
+.mkt-todo { display: flex; flex-wrap: wrap; column-gap: 1.1em; color: #9b8e84; font-size: 2.25cqw; }
+.mkt-todo .ok { color: #9fd08a; }
+.mkt-carry { color: #c8b8a8; font-size: 2.4cqw; min-height: 1em; }
+
+.mkt-text { padding: .8cqw 3cqw; overflow: hidden; font-size: 2.95cqw; line-height: 1; }
+.mkt-note { color: #f0c9a6; margin-bottom: .1em; }
+.mkt-hits { color: #fff; }
+.mkt-theend { font-size: 7cqw; text-align: center; color: #f0c9a6; margin-top: .2em; }
+
+/* ---------- Hans's stand ---------- */
+.mkt-shop { padding: 1.2cqw 6cqw 2cqw; font-size: 3.5cqw; display: flex; flex-direction: column; }
+.mkt-red { height: 1cqw; background: #e4161b; margin: .25em 0; }
+.mkt-red.short { margin: .3em 0 .4em; }
+.mkt-shopbody { flex: 1; display: grid; grid-template-columns: 26% 1fr; gap: 3cqw; align-items: center; }
+.mkt-hans { width: 100%; display: block; }
+.mkt-items .mkt-item { display: grid; grid-template-columns: 1.6em 1fr auto; width: 100%; }
+.mkt-trow { display: flex; justify-content: space-between; padding-left: 3em; white-space: nowrap; }
+.mkt-trow.gap { margin-top: .3em; }
+.mkt-said { color: #f0c9a6; margin-top: .3em; font-size: 3.1cqw; min-height: 1em; }
+.mkt-shopright .mkt-prompt { margin-top: .3em; }
+.mkt-shopright .mkt-tap { margin-top: .3em; }
+
+/* ---------- YOU DIE ---------- */
+.mkt-dead { display: flex; align-items: center; justify-content: center; }
+.mkt-deadbox { display: flex; flex-direction: column; align-items: center; gap: 1.4cqw; font-size: 4cqw; padding: 0 6cqw; }
+.mkt-youdie { font-size: 11cqw; color: #e4161b; letter-spacing: .08em; }
+.mkt-deadpic { height: 26cqw; width: auto; }
+
+/* mini games */
+.mkt-arrows { display: flex; gap: 4cqw; margin: .3em 0 0 1em; font-size: 3.6cqw; }
+.mkt-spr.mkt-click { pointer-events: auto; cursor: pointer; }
+.mkt-pop {
+  position: absolute; z-index: 9; transform: translateX(-50%); pointer-events: none;
+  font: 400 3.4cqw/1 'VT323', monospace; color: #fff; background: #000; padding: .1em .3em; border: .25cqw solid #f0c9a6;
+}
