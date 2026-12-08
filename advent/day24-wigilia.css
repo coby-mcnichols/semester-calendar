@@ -22,7 +22,7 @@
 
 /* HUD */
 .wig-hud { position: absolute; left: 1.4cqw; top: 1.2cqw; display: flex; align-items: center; gap: .5cqw; z-index: 5; pointer-events: none; }
-.wig-heart { position: static; height: 3.6cqw; transform: none !important; }
+.wig-heart { position: static; height: 2.8cqw; transform: none !important; }
 .wig-lap {
   margin-left: 1cqw; padding: .3cqw 1.1cqw; font-weight: 900; font-size: 1.8cqw;
   background: #fbf0dc; border: .35cqw solid #2a1a12; border-radius: 1cqw;
@@ -136,3 +136,12 @@
 /* presents: a coloured frame round each name on the floor (gift tags get the same colour) */
 .wig-spot { position: absolute; transform: translate(-50%, -50%); border: .6cqw solid; border-radius: 2.2cqw;
   pointer-events: none; z-index: 1; box-shadow: 0 0 0 .3cqw #2a1a12, inset 0 0 0 .3cqw #2a1a12; }
+/* the dinner rule stands out on the start screen */
+.wig-dinner { margin: .2cqw 0; padding: .5cqw 1cqw; font-size: 1.75cqw; font-weight: 900; color: #8c2b22;
+  background: #ffe9a8; border: .3cqw solid #2a1a12; border-radius: 1cqw; }
+/* the start card: wide, with the game rules in two columns, so it fits the scene */
+.wig-over.start .wig-box { width: 88%; padding: 1.2cqw 2.4cqw 1.4cqw; gap: .6cqw; }
+.wig-over.start .wig-big { font-size: 3cqw; }
+.wig-rules { display: grid; grid-template-columns: 1fr 1fr; gap: .5cqw 2cqw; text-align: left;
+  font-size: 1.55cqw; color: #5a3a28; }
+.wig-btnrow { display: flex; gap: 1.5cqw; justify-content: center; }

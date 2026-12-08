@@ -62,6 +62,8 @@ SHEETS = {
 KEEP_HEIGHT = {'melka-peek'}
 # (sheet, band top): x where neighbouring sprites touch, measured on the sheet
 CUTS = {
+    ('coby-eat', 0): [290, 540, 800, 1047, 1295, 1538, 1772],
+    ('hand-poof-gifts', 360): [243, 456, 665, 875, 1096, 1315, 1532, 1753],
     ('dishes', 92): [301, 548, 820, 1114, 1374],
     ('dishes', 290): [298, 547, 820, 1115, 1376],
     ('dishes', 497): [293, 547, 830, 1118, 1383],
@@ -119,10 +121,28 @@ def cut():
         for y0, y1, names in bands:
             band = A[y0:y1]
             if (sheet, y0) in CUTS:
+                # Sprites that touch: each blob goes to the slot its middle is in, so a puff or a
+                # sparkle that pokes past the line stays with its own sprite. Only blobs that are
+                # really two sprites joined (wider than a slot) are cut straight down the line.
                 xs = [0] + CUTS[(sheet, y0)] + [band.shape[1]]
                 arr = np.array(im)[y0:y1]
-                for name, xa, xb in zip(names, xs, xs[1:]):
-                    spr = clean(Image.fromarray(arr[:, xa:xb].copy()))
+                # blobs are found on solid paint only: faint edge haze joins neighbours up.
+                # The haze itself goes with the slot its column is in.
+                lab, n = ndimage.label(arr[:, :, 3] > 100)
+                cols = np.searchsorted(xs, np.arange(lab.shape[1]), side='right') - 1
+                owner = np.broadcast_to(cols, lab.shape).copy()
+                for li, sl in enumerate(ndimage.find_objects(lab), 1):
+                    m = lab[sl] == li
+                    x0b, x1b = sl[1].start, sl[1].stop
+                    k = int(np.searchsorted(xs, (x0b + x1b) / 2, side='right') - 1)
+                    if x1b - x0b > 1.3 * (xs[k + 1] - xs[k]):
+                        owner[sl][m] = np.broadcast_to(cols[sl[1]], m.shape)[m]
+                    else:
+                        owner[sl][m] = k
+                for k, name in enumerate(names):
+                    a2 = arr.copy()
+                    a2[owner != k, 3] = 0
+                    spr = clean(Image.fromarray(a2))
                     sprites[name] = spr.crop(spr.getbbox())
                 continue
             boxes = blobs(band)

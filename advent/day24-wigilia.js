@@ -19,7 +19,7 @@ Advent.day(24, {
   wide: true,
   mount(root, A) {
     const ART = 'assets/advent/door24/';
-    const V = '?v=3';
+    const V = '?v=4';
     const TEST = new URLSearchParams(location.search).get('d24');
     const AUTO = new URLSearchParams(location.search).has('auto');   // testing: plays itself
     // testing: ?slow plays everything at half speed (the music too), to learn the cues
@@ -58,7 +58,9 @@ Advent.day(24, {
     const PEOPLE = ['mania', 'tosia', 'michal', 'mom', 'dad', 'melka'];
     // how tall each one stands in the kitchen, as a share of the scene's height
     // A close-up: their feet are below the picture's bottom edge (y 120%), so they stand in front.
-    const TALL = { coby: 100, dad: 102, mom: 95, michal: 92, melka: 90, tosia: 72, mania: 52 };
+    const TALL = { coby: 100, dad: 102, mom: 95, michal: 92, melka: 90, tosia: 72, mania: 40 };
+    // Mania is tiny: she stands further back, feet just at the bottom edge, so all of her shows
+    const FEET = { mania: 102 };
     const DISHES = ['barszcz', 'pierogi', 'ryba', 'bigos', 'rolada', 'makowiec'];
     // Drafts: she approves these.
     const WISHES = {
@@ -178,8 +180,8 @@ Advent.day(24, {
 
     // HUD: hearts, lap, the flash card
     const hud = A.el('div', 'wig-hud');
-    const MAX_HALVES = 10;   // five hearts
-    const hearts = [0, 1, 2, 3, 4].map(() => { const h = pic('heart-full', 'wig-heart'); hud.appendChild(h); return h; });
+    const MAX_HALVES = 20;   // ten hearts
+    const hearts = Array.from({ length: MAX_HALVES / 2 }, (_, i) => i).map(() => { const h = pic('heart-full', 'wig-heart'); hud.appendChild(h); return h; });
     const lapTag = A.el('div', 'wig-lap', '');
     hud.appendChild(lapTag);
     const beatLamp = A.el('div', 'wig-lamp');   // flashes on every game beat
@@ -418,7 +420,7 @@ Advent.day(24, {
     const timers = [];
     const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 
-    // heartsLeft counts halves: 10 = five full hearts
+    // heartsLeft counts halves: 20 = ten full hearts
     function drawHearts() {
       hearts.forEach((h, i) => setPic(h, heartsLeft >= 2 * i + 2 ? 'heart-full'
         : heartsLeft === 2 * i + 1 ? 'heart-half' : 'heart-empty'));
@@ -559,7 +561,7 @@ Advent.day(24, {
       },
       pose(p) {
         // standing on the kitchen floor (the bottom edge); lined up on their backs
-        pose(s2who, 'w-' + this.who + '-' + p, 6, 120, K.wafer(this.who), 'l');
+        pose(s2who, 'w-' + this.who + '-' + p, this.who === 'mania' ? 14 : 6, FEET[this.who] || 120, K.wafer(this.who), 'l');
         pose(s2coby, 'w-coby-' + p, 94, 120, K.wafer('coby'), 'r');
       },
       pick(b, w) {
@@ -900,7 +902,7 @@ Advent.day(24, {
       const p = PLAN[slot];
       const rb = b - p.start;
       relNow = rb;
-      // every 1.5 laps played, a heart comes back (up to five)
+      // every 1.5 laps played, a heart comes back (up to ten)
       const played = (p.lap - 1) * LAP + (p.start - SONGS[p.si].start - p.li * LAP) + rb;
       playedNow = played;
       if (played >= nextHeal) {
@@ -1078,36 +1080,46 @@ Advent.day(24, {
       later(30000, stopSong);
     }
 
+    // The start card stays short: the rules live in a "How to play" panel.
     function startScreen() {
       onScene('spin');
       G.spin.enter(1);
       endScreen('start', [A.el('p', 'wig-big', 'Wigilia Remix'),
         A.el('p', '', 'Six laps of Christmas Eve, on the beat. Sound on!'),
-        A.el('p', 'wig-small', 'Every press is counted in: a sound on ONE, a sound on “and”, then you PRESS. ONE – and – PRESS.'),
-        A.el('p', 'wig-small', 'Spin: Mania squeals "up!", spin her on the next beat. Melka peeking? Don’t move.'),
-        A.el('p', 'wig-small', 'Wafer: pick the 3 good wishes · Dinner: a plate thunks down, bite on the next 2 beats. Wobbly jelly: don’t.'),
-        A.el('p', 'wig-small', 'Presents: a gift thumps down, swipe it to its person on the next beat (or arrow keys)'),
-        A.el('p', 'wig-small', 'Unwrap: the paper crinkles, rip on the next beat'),
-        A.el('p', 'wig-small', 'A missed beat, an off-beat tap, the jelly or a wrong present each cost half a heart. Every 1.5 laps a heart comes back.'),
         (() => {
+          const row = A.el('div', 'wig-btnrow');
           const b = button('Loading…', () => {});
           b.disabled = true;
+          row.append(b, button('How to play', howToPlay));
           Promise.all(loading).then(() => {
             b.textContent = 'Start';
             b.disabled = false;
-            const go = () => {
-              const n = +TEST;
-              if (n >= 1 && n <= 6) startAt(n);
-              else if (G[TEST]) startAt(1, TEST);
-              else startAt(1);
-            };
             // the first time, the timing check comes first
             b.onclick = () => (delay == null && !AUTO ? timingCheck(go) : go());
-            const again = button('Timing check', () => timingCheck(go));
-            b.after(again);
+            row.appendChild(button('Timing check', () => timingCheck(go)));
           }).catch(() => { b.textContent = 'The music would not load'; });
-          return b;
+          return row;
         })()]);
+    }
+    function go() {
+      const n = +TEST;
+      if (n >= 1 && n <= 6) startAt(n);
+      else if (G[TEST]) startAt(1, TEST);
+      else startAt(1);
+    }
+
+    function howToPlay() {
+      const g = A.el('div', 'wig-rules');
+      ['Spin: Mania squeals “up!”, spin her on the next beat. Melka peeking? Don’t move.',
+        'Wafer: pick the 3 good wishes before the time runs out.',
+        'Presents: a gift thumps down, swipe it to its person (match the colour) on the next beat. Or use the arrow keys.',
+        'Unwrap: the paper crinkles, rip on the next beat.'].forEach((t) => g.appendChild(A.el('p', '', t)));
+      endScreen('start', [A.el('p', 'wig-big', 'How to play'),
+        A.el('p', 'wig-small', 'Tap, click or press Space. Every press is counted in: a sound on ONE, a sound on “and”, then you PRESS. ONE – and – PRESS. A yellow ! shows the count; a red ✕ means don’t press.'),
+        g,
+        A.el('p', 'wig-dinner', 'Dinner: the plate lands with a THUNK. Don’t bite on the thunk! Bite twice, on the next two beats: thunk – ting – BITE – ting – BITE. Meat jelly wobbles: never bite it.'),
+        A.el('p', 'wig-small', 'A missed beat, an off-beat tap, the jelly or a wrong present each cost half a heart. Every 1.5 laps a heart comes back.'),
+        button('Back', startScreen)]);
     }
 
     /* ---------- input ---------- */
