@@ -6,8 +6,8 @@
    so the pieces join up; the head sits on top and spills over.
    The sprites are cut from her sheets by tools/make_door10_art.py.
    Testing: ?peek&d10=win makes the goal 3 treats. */
-Advent.day(10, {
-  title: 'Day 10 · Hungry Habbi',
+Advent.day(9, {
+  title: 'Day 9 · Hungry Habbi',
   wide: true,
   mount(root, A) {
     const ART = 'assets/advent/door10/';

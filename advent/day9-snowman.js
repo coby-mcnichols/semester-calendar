@@ -2,8 +2,8 @@
    A story like door 2: click (or Space/Enter) moves on. Habbi runs in, runs in
    little circles, makes a snowball, knocks the snowman's head onto Parky, and
    the two of them have a snowball fight. Reuses door 2's stage and dialogue box. */
-Advent.day(9, {
-  title: 'Day 9 · The Snowman',
+Advent.day(10, {
+  title: 'Day 10 · The Snowman',
   wide: true,
   mount(root, A) {
     const P = 'Parky', H = 'Habbi';
