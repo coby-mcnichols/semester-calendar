@@ -1,0 +1,138 @@
+/* Day 24: Wigilia Remix. Sized in cqw of .wig so it scales with the panel. */
+.wig {
+  width: min(100%, 1100px, calc((86vh - 190px) * 16 / 9));
+  margin: 0 auto;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Nunito', sans-serif;
+  color: #3a2418;
+}
+.wig-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: 1.4cqw; background: #f6e6c8;
+  box-shadow: 0 0 0 .5cqw #2a1a12, 0 1.4cqw 3cqw rgba(40, 20, 10, .3);
+  touch-action: manipulation; cursor: pointer;
+}
+.wig-scene { position: absolute; inset: 0; visibility: hidden; }
+.wig-scene.on { visibility: visible; }
+.wig-scene:not(.on) * { visibility: hidden !important; }
+.wig-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wig-spr { position: absolute; display: block; width: auto; pointer-events: none; }
+
+/* HUD */
+.wig-hud { position: absolute; left: 1.4cqw; top: 1.2cqw; display: flex; align-items: center; gap: .5cqw; z-index: 5; pointer-events: none; }
+.wig-heart { position: static; height: 3.6cqw; transform: none !important; }
+.wig-lap {
+  margin-left: 1cqw; padding: .3cqw 1.1cqw; font-weight: 900; font-size: 1.8cqw;
+  background: #fbf0dc; border: .35cqw solid #2a1a12; border-radius: 1cqw;
+}
+.wig-lap:empty { display: none; }
+.wig-card {
+  position: absolute; left: 50%; top: 14%; transform: translate(-50%, -50%) scale(.6);
+  padding: .8cqw 2.6cqw 1cqw; z-index: 6; pointer-events: none; opacity: 0;
+  background: #fbf0dc; border: .55cqw solid #2a1a12; border-radius: 1.6cqw;
+  font-weight: 900; font-size: 4.2cqw; white-space: nowrap;
+}
+.wig-card.on { opacity: 1; transform: translate(-50%, -50%); }
+.wig-card.yes { background: #ffe27a; color: #2a1a12; font-size: 6cqw; top: 62%; }
+.wig-card.no { background: #e2503f; color: #fff; font-size: 6cqw; top: 62%; }
+.wig-card.big { font-size: 5.4cqw; top: 40%; }
+
+/* spin */
+.wig-melka { z-index: 1; }
+
+/* wafer */
+.wig-wafer { z-index: 2; }
+.wig-tiles {
+  position: absolute; left: 50%; top: 12%; width: 40%; transform: translateX(-50%);
+  display: none; grid-template-columns: 1fr 1fr; gap: 1cqw; z-index: 4;
+}
+.wig-tiles.on { display: grid; }
+.wig-tile {
+  font: 900 1.9cqw 'Nunito', sans-serif; color: #2a1a12; line-height: 1.1;
+  padding: 1cqw .8cqw; min-height: 6.2cqw; cursor: pointer;
+  background: #fbf0dc; border: .4cqw solid #2a1a12; border-radius: 1.2cqw;
+  box-shadow: 0 .45cqw 0 #2a1a12;
+}
+.wig-tile:hover:not(:disabled) { background: #fff7e6; }
+.wig-tile:disabled { cursor: default; }
+.wig-tile.good { background: #9ed27a; }
+.wig-tile.bad { background: #e2503f; color: #fff; }
+.wig-timer {
+  position: absolute; left: 30%; right: 30%; top: 4%; height: 2.2cqw; z-index: 4; display: none;
+  background: #fbf0dc; border: .4cqw solid #2a1a12; border-radius: 2cqw; overflow: hidden;
+}
+.wig-timer.on { display: block; }
+.wig-timer-bar { height: 100%; width: 100%; background: #e8b04a; }
+
+/* presents */
+.wig-gift { position: absolute; left: 50%; top: 52%; width: 13%; transform: translate(-50%, -50%); z-index: 2; }
+.wig-gift .wig-spr { position: static; width: 100%; height: auto; transform: none !important; }
+.wig-tag {
+  position: absolute; left: 50%; bottom: -1.4cqw; transform: translateX(-50%); white-space: nowrap;
+  padding: .1cqw .9cqw .2cqw; font-weight: 900; font-size: 1.9cqw;
+  background: #fbf0dc; border: .3cqw solid #2a1a12; border-radius: .8cqw;
+}
+.wig-hand { z-index: 3; transform-origin: 50% 50%; }
+.wig-piled { z-index: 1; }
+.wig-pad { position: absolute; right: 1.4cqw; bottom: 1.4cqw; width: 15cqw; height: 15cqw; z-index: 5; }
+.wig-arrow {
+  position: absolute; width: 5cqw; height: 5cqw; font: 900 3cqw 'Nunito', sans-serif; line-height: 1;
+  background: #fbf0dc; border: .35cqw solid #2a1a12; border-radius: 1cqw; color: #2a1a12; cursor: pointer;
+  padding: 0;
+}
+.wig-up { left: 5cqw; top: 0; }
+.wig-down { left: 5cqw; bottom: 0; }
+.wig-left { left: 0; top: 5cqw; }
+.wig-right { right: 0; top: 5cqw; }
+
+/* start / end */
+.wig-over { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 8; cursor: default; }
+.wig-over.on { display: flex; background: rgba(40, 20, 10, .35); }
+.wig-box {
+  width: 52%; padding: 2cqw 3cqw 2.4cqw; text-align: center;
+  background: #fbf0dc; border: .6cqw solid #2a1a12; border-radius: 2cqw;
+  display: flex; flex-direction: column; align-items: center; gap: .9cqw; font-size: 2cqw; font-weight: 700;
+}
+.wig-box p { margin: 0; }
+.wig-big { font-size: 3.6cqw; font-weight: 900; color: #8c2b22; }
+.wig-small { font-size: 1.6cqw; color: #7a5a44; }
+.wig-rating { font-size: 4.6cqw; font-weight: 900; color: #c8443a; }
+.wig-boxpic { position: static; height: 16cqw; transform: none !important; }
+.wig-btn {
+  margin-top: .6cqw; padding: .8cqw 2.6cqw; font: 900 2.2cqw 'Nunito', sans-serif; cursor: pointer;
+  background: #e8b04a; color: #2a1a12; border: .4cqw solid #2a1a12; border-radius: 1.2cqw;
+  box-shadow: 0 .45cqw 0 #2a1a12;
+}
+.wig-btn:disabled { opacity: .6; cursor: default; }
+.wig-hint { text-align: center; margin-top: 1.2cqw; font-size: 1.6cqw; color: #7a5a44; }
+/* the win card sits to the right so Parky and Habbi stay in view */
+/* the win card sits at the top so the cats and the jumping family stay in view */
+.wig-over.win.on { align-items: flex-start; padding-top: 2cqw; background: none; }
+.wig-over.win .wig-box { width: 56%; padding: 1.2cqw 2cqw 1.6cqw; gap: .5cqw; }
+.wig-over.win .wig-rating { font-size: 2.6cqw; }
+/* the middle table candle, exactly over itself in the picture (box 735,447 200x145 of 1670x942) */
+.wig-candle { left: 44.01%; top: 47.45%; width: 11.98%; height: 15.39%; }
+/* the beat light: flashes on every game beat */
+.wig-lamp { width: 2.4cqw; height: 2.4cqw; margin-left: .8cqw; border-radius: 50%;
+  background: #7a5a44; border: .35cqw solid #2a1a12; }
+.wig-lamp.on { background: #ffe27a; }
+/* the cue sign */
+.wig-cue { position: absolute; display: none; width: 7cqw; height: 7cqw; transform: translate(-50%, -50%);
+  border-radius: 50%; border: .55cqw solid #2a1a12; z-index: 6; pointer-events: none;
+  align-items: center; justify-content: center; font: 900 5cqw 'Nunito', sans-serif; line-height: 1; }
+.wig-cue.on { display: flex; }
+.wig-cue.go { background: #ffe27a; color: #2a1a12; }
+.wig-cue.no { background: #e2503f; color: #fff; }
+/* dinner: the camera is in close on Coby's end of the table */
+.wig-zoom { transform: scale(2.2); transform-origin: 50% 40%; }
+/* a heart came back: the hearts flash gold for a moment */
+.wig-hud.heal .wig-heart { filter: drop-shadow(0 0 .8cqw #ffe27a) brightness(1.15); }
+/* the sign is small on the ONE and big on the "and" */
+.wig-cue:not(.big) { width: 4.6cqw; height: 4.6cqw; font-size: 3.2cqw; }
+/* the sign is small on the ONE and big on the "and" */
+.wig-cue:not(.big) { width: 4.6cqw; height: 4.6cqw; font-size: 3.2cqw; }
+/* presents: a coloured frame round each name on the floor (gift tags get the same colour) */
+.wig-spot { position: absolute; transform: translate(-50%, -50%); border: .6cqw solid; border-radius: 2.2cqw;
+  pointer-events: none; z-index: 1; box-shadow: 0 0 0 .3cqw #2a1a12, inset 0 0 0 .3cqw #2a1a12; }
