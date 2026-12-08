@@ -1,0 +1,157 @@
+/* Day 17: Hands Off the Cookies. One 3:2 canvas; the shop, wave bar and screens over it are
+   sized in cqw of .ck-stage so they scale with it. The cards and the bar are plain CSS. */
+.ck {
+  width: min(100%, calc((94vh - 120px) * 3 / 2));
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Nunito', sans-serif;
+  color: #3a2219;
+}
+.ck-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e8d2a6;
+  box-shadow: 0 0 0 4px #5a2a1c, 0 10px 24px rgba(40, 15, 10, .35);
+  container-type: inline-size;
+}
+.ck-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.ck-stage.placing .ck-canvas { cursor: crosshair; }
+
+/* ---------- the shop ---------- */
+.ck-shop {
+  position: absolute; left: .8cqw; top: .7cqw;
+  display: flex; align-items: stretch; gap: .55cqw;
+  padding: .55cqw; border-radius: 1.2cqw;
+  background: linear-gradient(#7a3424, #5a2216);
+  box-shadow: 0 .3cqw 0 #3a140c, inset 0 0 0 .2cqw #c9893f;
+}
+.ck-count {
+  width: 6.6cqw; border-radius: .8cqw;
+  background: #fbf1dc; box-shadow: inset 0 0 0 .2cqw #c9893f;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1cqw;
+}
+.ck-count img { width: 4cqw; height: 4cqw; object-fit: contain; }
+.ck-count-num { font-weight: 900; font-size: 1.9cqw; line-height: 1; color: #5a2216; }
+
+.ck-card {
+  position: relative; overflow: hidden;
+  width: 6.4cqw; height: 9.4cqw; padding: 0; border: 0; cursor: pointer;
+  border-radius: .8cqw;
+  background:
+    repeating-linear-gradient(135deg, #2f6b3a 0 .5cqw, #3d8048 .5cqw 1cqw);
+  box-shadow: inset 0 0 0 .2cqw #c9893f;
+  display: flex; flex-direction: column;
+  font: inherit; color: inherit;
+  transition: transform .1s;
+}
+.ck-card:hover { transform: translateY(-.25cqw); }
+.ck-card-pic {
+  flex: 1; margin: .45cqw .45cqw 0; border-radius: .5cqw;
+  background: radial-gradient(circle at 50% 45%, #fffaf0, #f1e2c3);
+  display: flex; align-items: center; justify-content: center;
+}
+.ck-card-pic { position: relative; min-height: 0; }
+/* the picture can't push the price off the card, however tall it is */
+.ck-card-pic img { position: absolute; inset: 0; margin: auto; max-width: 86%; max-height: 84%; object-fit: contain; }
+.ck-price { flex: none; }
+.ck-price {
+  display: flex; align-items: center; justify-content: center; gap: .2cqw;
+  height: 2.2cqw; font-weight: 900; font-size: 1.35cqw; color: #fff4dc;
+  text-shadow: 0 .12cqw 0 #1d3f22;
+}
+.ck-price img { width: 1.6cqw; height: 1.6cqw; object-fit: contain; }
+.ck-cool {
+  position: absolute; left: 0; right: 0; top: 0; height: 0;
+  background: rgba(20, 10, 8, .45);
+  pointer-events: none;
+}
+.ck-card.off { filter: grayscale(.75) brightness(.8); }
+.ck-card.off:hover { transform: none; }
+.ck-card.sel, .ck-trowel.sel {
+  box-shadow: inset 0 0 0 .25cqw #ffe27a, 0 0 1cqw .2cqw #ffe27a;
+  transform: translateY(-.35cqw);
+}
+.ck-trowel {
+  width: 6cqw; padding: .4cqw; border: 0; cursor: pointer; border-radius: .8cqw;
+  background: #fbf1dc; box-shadow: inset 0 0 0 .2cqw #c9893f;
+  display: flex; align-items: center; justify-content: center;
+}
+.ck-trowel img { width: 100%; height: 100%; object-fit: contain; }
+.ck-trowel:hover { background: #fff8e8; }
+
+/* ---------- the wave bar ---------- */
+.ck-wave {
+  position: absolute; right: 1.2cqw; bottom: .45cqw; width: 22cqw;
+  padding: .45cqw .7cqw; border-radius: 99px;
+  background: rgba(90, 34, 22, .88); box-shadow: inset 0 0 0 .18cqw #c9893f;
+}
+.ck-wave-track {
+  position: relative; height: 1.1cqw; border-radius: 99px;
+  background: #2c120c;
+}
+.ck-wave-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 99px;
+  /* candy-cane stripes, filling from the left */
+  background: repeating-linear-gradient(135deg, #f7efe2 0 .55cqw, #c8312a .55cqw 1.1cqw);
+}
+.ck-flag {
+  position: absolute; top: 50%; width: 1.1cqw; height: 1.1cqw; margin: -.55cqw 0 0 -.55cqw;
+  border-radius: 50%; background: #ffd24a; box-shadow: 0 0 0 .15cqw #5a2216;
+}
+.ck-paw {
+  position: absolute; top: 50%; left: 0; width: 2.4cqw; height: 2.4cqw;
+  transform: translate(-50%, -50%); object-fit: contain;
+  filter: drop-shadow(0 .1cqw .15cqw rgba(0, 0, 0, .5));
+}
+
+/* ---------- banner ---------- */
+.ck-banner {
+  position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+  padding: 1cqw 2.4cqw; border-radius: 1.4cqw; white-space: nowrap;
+  background: rgba(90, 34, 22, .92); color: #fff4dc; box-shadow: inset 0 0 0 .22cqw #c9893f;
+  font-weight: 900; font-size: 2.8cqw; pointer-events: none;
+}
+.ck-banner.hidden { display: none; }
+.ck-banner.pop { animation: ck-pop .35s ease-out; }
+@keyframes ck-pop { from { transform: translate(-50%, -50%) scale(.6); opacity: 0; } }
+
+/* ---------- screens ---------- */
+.ck-screen { position: absolute; inset: 0; display: none; }
+.ck-screen.on {
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(40, 16, 10, .45);
+}
+.ck-box {
+  width: 52cqw; max-height: 60cqw; overflow-x: hidden; overflow-y: auto;
+  padding: 2cqw 2.6cqw; border-radius: 2cqw; text-align: center;
+  background: #fbf1dc; box-shadow: inset 0 0 0 .3cqw #c9893f, 0 1cqw 2.4cqw rgba(0, 0, 0, .35);
+}
+.ck-box h2 { margin: 0 0 1cqw; font-family: 'Patrick Hand', cursive; font-weight: 400; font-size: 4cqw; color: #7a2418; }
+.ck-box p { margin: .8cqw 0; font-size: 1.7cqw; font-weight: 700; }
+.ck-box ul { margin: .6cqw auto 1.2cqw; padding-left: 2.4cqw; text-align: left; font-size: 1.5cqw; font-weight: 600; max-width: 44cqw; }
+.ck-box li { margin: .35cqw 0; }
+.ck-pics { display: flex; align-items: flex-end; justify-content: center; gap: 1.2cqw; height: 8.5cqw; }
+.ck-pics img { max-height: 100%; max-width: 10.5cqw; min-width: 0; object-fit: contain; }
+.ck-row { display: flex; justify-content: center; gap: 1.2cqw; margin-top: 1cqw; }
+
+.ck-btn {
+  border: 0; border-radius: 99px; cursor: pointer;
+  padding: .7em 1.4em; font: inherit; font-weight: 900;
+  background: #f1e2c3; color: #5a2216; box-shadow: inset 0 0 0 2px #c9893f;
+}
+.ck-btn:hover { background: #fff6e2; }
+.ck-box .ck-btn { font-size: 1.7cqw; }
+.ck-go { background: #c8312a; color: #fff4dc; box-shadow: inset 0 0 0 2px #7a2418, 0 .3cqw 0 #7a2418; }
+.ck-go:hover { background: #d8443a; }
+
+.ck-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 13px; color: #6b4a3a; }
+.ck-pause { font-size: 13px; padding: 5px 14px; }
+.ck-loading { font-family: 'Patrick Hand', cursive; font-size: 3.4cqw; color: #fff4dc; text-shadow: 0 .2cqw .4cqw rgba(0, 0, 0, .5); }
+/* too few bells: the price turns red */
+.ck-card.poor .ck-price { color: #ff9a8a; }
+/* cats on the right of the plate are turned round to face it */
+.ck-pics img.ck-flip { transform: scaleX(-1); }
