@@ -1,0 +1,57 @@
+/* Day 21: Snowed In. Everything is sized in cqw of .snw. */
+.snw {
+  width: min(100%, calc((94vh - 190px) * 1.5));
+  min-width: min(100%, 360px);
+  margin: 0 auto;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Pixelify Sans', 'Nunito', sans-serif;
+  color: #2c3a5a;
+}
+.snw img { display: block; }
+
+.snw-hud {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 2cqw; margin-bottom: 1cqw; min-height: 6cqw;
+}
+.snw-side { display: flex; align-items: center; gap: 2cqw; flex: 1; }
+.snw-side:last-child { justify-content: flex-end; }
+.snw-lives { display: flex; gap: .6cqw; }
+.snw-lives img { width: 3.6cqw; }
+.snw-round { font-size: 2.4cqw; font-weight: 700; }
+.snw-warm img { height: 6cqw; width: auto; }
+.snw-stat { display: flex; align-items: center; gap: .4cqw; font-size: 2.3cqw; font-weight: 700; }
+.snw-stat img { height: 3.8cqw; width: auto; }
+.snw-stat.low { color: #c8443a; }
+
+.snw-board {
+  position: relative; width: 100%; aspect-ratio: 1536 / 1024;
+  border-radius: 1.4cqw; overflow: hidden;
+  box-shadow: 0 0 0 .4cqw #2c3a5a, 0 1.2cqw 2.4cqw rgba(20, 30, 60, .3);
+}
+.snw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.snw-over { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+.snw-over.on { display: flex; background: rgba(20, 30, 60, .35); }
+.snw-card {
+  width: 56%; padding: 2.4cqw 3cqw 2.6cqw;
+  background: #f6f9ff; border: .6cqw solid #2c3a5a; border-radius: 1.6cqw;
+  box-shadow: inset 0 0 0 .4cqw #c9d8f2;
+  display: flex; flex-direction: column; align-items: center; gap: 1cqw;
+  text-align: center; font-size: 2.2cqw; line-height: 1.3;
+}
+.snw-card p { margin: 0; }
+.snw-big { font-size: 3.6cqw; font-weight: 700; color: #b8323a; }
+.snw-intro img { height: 9cqw; width: auto; }
+.snw-btn {
+  margin-top: .6cqw; padding: .8cqw 3cqw;
+  font: inherit; font-size: 2.3cqw; font-weight: 700;
+  color: #fff; background: #b8323a; border: .4cqw solid #2c3a5a; border-radius: 1cqw;
+  cursor: pointer;
+}
+.snw-btn:hover { background: #cf4148; }
+.snw-end { width: 50%; }
+.snw-kiss { height: 22cqw; width: auto; }
+
+.snw-hint { text-align: center; font-size: 1.8cqw; margin-top: 1cqw; color: #56648a; }

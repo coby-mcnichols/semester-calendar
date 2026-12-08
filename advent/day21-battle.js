@@ -5,8 +5,8 @@
    Her creatures are cut by tools/make_door21_creatures.py; any picture missing shows as a named box.
    The battle screen is laid out like Pokémon Showdown: the field, the choices under it, the log beside it.
    Testing: ?peek&d21=battle skips the walk, d21=win and d21=lose jump to the endings. */
-Advent.day(21, {
-  title: 'Day 21',
+Advent.day(14, {
+  title: 'Day 14',
   wide: true,
   mount(root, A) {
     const ART = 'assets/advent/door21/';
