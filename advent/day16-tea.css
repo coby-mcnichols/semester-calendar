@@ -98,6 +98,17 @@
 .tea-slot.done .tea-order span::after { content: ' ✓'; color: #5f8a5a; }
 
 .tea-finale { display: flex; flex-direction: column; align-items: center; gap: 12px; animation: teaFresh .6s ease; }
-.tea-finale img { width: min(100%, calc((94vh - 220px) * 1492 / 1054)); border-radius: 14px;
+.tea-finale img { width: min(100%, calc((94vh - 220px) * 1470 / 1070)); border-radius: 14px;
   box-shadow: 0 0 0 3px #6b4f45, 0 10px 24px rgba(60, 30, 20, .25); }
 .tea-cheers { margin: 0; font-family: var(--hand); font-size: 28px; color: var(--forest); text-align: center; }
+
+/* the pop-up between the cards and the drinks */
+.tea-break {
+  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+  background: rgba(40, 25, 15, .45); animation: teaFresh .5s ease;
+}
+.tea-break-card {
+  width: min(92%, 520px); display: flex; flex-direction: column; align-items: center; gap: 12px;
+  background: #fbf4e6; border-radius: 18px; padding: 16px 16px 20px; box-shadow: 0 12px 40px rgba(40, 20, 10, .4);
+}
+.tea-break-card img { width: 100%; max-height: calc(94vh - 260px); object-fit: contain; border-radius: 12px; display: block; }

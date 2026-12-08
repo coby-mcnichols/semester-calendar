@@ -4,10 +4,13 @@
    in behind the card; it only shows through the cut-out, like a collage glued from
    below. Drag pieces to move them; hold one by a corner and it dangles and swings. Later pieces
    stack on top.
-   Three cards, then they're laid out together. */
-Advent.day(11, {
-  title: 'Day 11 · Christmas Cards',
-  mount(root, A) {
+   Three cards, then they're laid out together.
+   No door of its own any more: it opens door 16, before the drinks
+   (day16-tea.js mounts it), so it registers as window.CardMaking. */
+window.CardMaking = {
+  // opts.onDone: called from the last screen's button instead of going back to the calendar
+  mount(root, A, opts) {
+    opts = opts || {};
     const ART = 'assets/advent/door11/';
     const S = 600;                                   // card size, in drawing units
     const DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -314,9 +317,9 @@ Advent.day(11, {
         im.style.setProperty('--tilt', ((i - 1) * 4) + 'deg');
         row.appendChild(im);
       });
-      const back = A.el('button', 'btn', 'Back to the calendar');
+      const back = A.el('button', 'btn', opts.onDone ? 'All done! →' : 'Back to the calendar');
       back.type = 'button';
-      back.addEventListener('click', () => A.close());
+      back.addEventListener('click', () => (opts.onDone ? opts.onDone() : A.close()));
       wrap.append(row, back);
       A.celebrate(3800);
     }
@@ -328,4 +331,4 @@ Advent.day(11, {
     window.door11 = { add: (i) => addPiece(CARDS[ci].papers[i]), next: () => next.click(), get pieces() { return pieces; } };
     return () => { cancelAnimationFrame(raf); delete window.door11; };
   },
-});
+};

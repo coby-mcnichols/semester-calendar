@@ -2,11 +2,11 @@
    (hot cocoa at the back, sugar, catnip, coffee, flowers) into the teapot, pour in milk from the carton,
    pour the pot into the cup, then drag the finished cup down to whoever ordered it.
    Pour the pot or the cup out in the sink to start over.
+   The door opens on the Christmas card making (day11-cards.js); when the cards are done,
+   a pop-up says it's time for a warm drink, and then the drinks game starts.
+   Her picture of the two of us over tea (tea-break.webp) is the very end.
    Everything is placed in the kitchen picture's own pixels (852 x 628). */
-Advent.day(16, {
-  title: 'Day 16 · Make Us a Drink',
-  wide: true,
-  mount(root, A) {
+function mountTea(root, A) {
     const ART = 'assets/advent/door16/';
     const V = '?v=4';                              // bump when the pictures are remade, so no old copies are kept
     const AW = 852, AH = 628;
@@ -102,9 +102,12 @@ Advent.day(16, {
     });
 
     const finale = A.el('div', 'tea-finale hidden');
-    const table = img('table.webp');
-    table.alt = 'Two cups of tea steaming on a green table, a hand on each';
-    finale.append(table, A.el('p', 'tea-cheers', 'All served! Cheers, my love ☕'));
+    const table = img('tea-break.webp');
+    table.alt = 'The two of us drinking tea at a table by the window, the three cats on the rug';
+    const back = A.el('button', 'btn', 'Back to the calendar');
+    back.type = 'button';
+    back.addEventListener('click', () => A.close());
+    finale.append(table, A.el('p', 'tea-cheers', 'All served! Cheers, my love ☕'), back);
 
     wrap.append(scene, bar, finale);
     root.appendChild(wrap);
@@ -440,5 +443,31 @@ Advent.day(16, {
     drawPot();
     drawCup();
     return () => { alive = false; };
+}
+
+Advent.day(16, {
+  title: 'Day 16 · Christmas Cards, then a Warm Drink',
+  wide: true,
+  mount(root, A) {
+    let cleanup = null, alive = true;
+    const swap = (fn) => { if (cleanup) cleanup(); root.innerHTML = ''; cleanup = fn() || null; };
+
+    // 1. the cards; their last screen hands over to the pop-up instead of closing
+    swap(() => window.CardMaking.mount(root, A, { onDone: teaBreak }));
+
+    // 2. the pop-up: her picture, and off to make something warm
+    function teaBreak() {
+      if (!alive) return;
+      const pop = A.el('div', 'tea-break');
+      const card = A.el('div', 'tea-break-card');
+      const go = A.el('button', 'btn', 'Let’s make the drinks →');
+      go.type = 'button';
+      card.append(A.el('p', 'tea-cheers', 'That tired me out! Let’s have something warm to drink.'), go);
+      pop.appendChild(card);
+      root.appendChild(pop);
+      go.addEventListener('click', () => { if (alive) swap(() => mountTea(root, A)); });
+    }
+
+    return () => { alive = false; if (cleanup) cleanup(); };
   },
 });
