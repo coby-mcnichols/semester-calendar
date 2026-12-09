@@ -7,6 +7,7 @@ sprites.webp    planes (2x2) and boats (2x2) on a dark red sheet. Each is cut al
                 black outline: the near-black ink is found, and everything it closes in is kept.
                 Nothing outside the ink survives, so no red slivers.
 kiss.webp       Coby and Melka under the mistletoe, five frames, already see-through.
+news.webp       three breaking-news pictures stacked in red frames: each kept whole, frame and all.
 """
 from pathlib import Path
 
@@ -90,6 +91,16 @@ def kiss():
         cell.save(OUT / ('kiss-%d.png' % i))
 
 
+# the three news pictures on news.webp, top to bottom (top, bottom), frame included
+NEWS = {'news-gorillas': (0, 227), 'news-kaaba': (238, 462), 'news-china': (475, 695)}
+
+
+def news():
+    im = Image.open(SRC / 'news.webp').convert('RGB')
+    for name, (y0, y1) in NEWS.items():
+        im.crop((0, y0, im.width, min(im.height, y1))).save(OUT / (name + '.jpg'), quality=90)
+
+
 def world():
     im = Image.open(SRC / 'world-map.webp').convert('RGB')
     # drop the open ocean at the top and Antarctica at the bottom; shape kept as drawn
@@ -101,6 +112,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     vehicles()
     kiss()
+    news()
     world()
     print('done')
 

@@ -197,3 +197,14 @@
   .ob15-cure { min-width: 0; }
   .ob15-evobody { grid-template-columns: 1fr; }
 }
+
+/* breaking news: her picture with its own red frame, the headline under it */
+.ob15-newsbox { z-index: 12; }
+.ob15-news-card { max-width: 560px; }
+.ob15-news-tag {
+  display: inline-block; background: var(--red); color: #fff; font-weight: 900; font-size: 13px;
+  letter-spacing: 1.5px; text-transform: uppercase; border-radius: 6px; padding: 3px 10px; margin-bottom: 10px;
+}
+.ob15-news-pic { display: block; width: 100%; height: auto; margin: 0 auto 8px; }
+.ob15-news-card p { text-align: left; }
+.ob15-news-card .ob15-go { margin-top: 8px; }

@@ -175,7 +175,7 @@ Advent.day(15, {
         squad: REGIONS.map(() => 0), lab: REGIONS.map(() => false), quar: REGIONS.map(() => false),
         bought: new Set(), gloom: new Set(), gloomPts: 0,
         cure: 0, deploying: false, cureMarks: new Set(), firstCancel: false, halfWarned: false,
-        trips: [], bubbles: [],
+        trips: [], bubbles: [], newsShown: new Set(),
       };
     }
     const WORLD = REGIONS.reduce((s, r) => s + r.pop * 1e6, 0);
@@ -238,7 +238,8 @@ Advent.day(15, {
     bar.append(evoBtn, world, cureBox);
 
     const overlay = A.el('div', 'ob15-overlay hidden');
-    wrap.append(top, mapBox, bar, overlay);
+    const newsCard = A.el('div', 'ob15-overlay ob15-newsbox hidden');
+    wrap.append(top, mapBox, bar, overlay, newsCard);
     root.appendChild(wrap);
 
     // preload the kiss frames so they swap without a flash
@@ -378,7 +379,7 @@ Advent.day(15, {
       S.day++;
       const gs = gloomStats(), me = myStats();
       const beta = (0.3 + 0.04 * gs.inf) * (1 - Math.min(0.75, me.slow) * trustMul());
-      const leth = 0.0018 * gs.leth * (1 - Math.min(0.85, me.leth));
+      const leth = 0.0021 * gs.leth * (1 - Math.min(0.85, me.leth));
       const before = { G: sum(S.G), C: sum(S.C) };
       const cocoa = Math.max(0, gs.cocoa - me.counterCocoa);
 
@@ -477,7 +478,7 @@ Advent.day(15, {
           fund += (S.H[i] + 0.3 * S.G[i]) * w * (S.lab[i] ? 1.6 : 1);
           all += r.pop * 1e6 * w;
         });
-        const rate = 0.25 * (1 + me.res) * Math.min(1.4, fund / all) * trustMul() * (1 - 0.2 * gs.dodge);
+        const rate = 0.22 * (1 + me.res) * Math.min(1.4, fund / all) * trustMul() * (1 - 0.2 * gs.dodge);
         S.cure = Math.min(cureNeed(gs, me), S.cure + rate);
         const p = S.cure / cureNeed(gs, me) * 100;
         for (const mark of [25, 50, 75]) {
@@ -498,7 +499,52 @@ Advent.day(15, {
       }
 
       checkEnd();
+      if (!S.over) breakingNews();
       draw();
+    }
+
+    /* ---------- breaking news (her pictures; they don't change the game) ---------- */
+    // region: where it happens. at: the share of that region that must be gloomy first.
+    const NEWS = [
+      { id: 'china', region: 'chn', at: 0.05, pic: 'news-china.jpg',
+        text: 'Chinese scientists believe the gloom is caused by seeing its effects around you. People in China now walk with their eyes closed, and keep walking into poles. China is not safe!' },
+      { id: 'gorillas', region: 'caf', at: 0.05, pic: 'news-gorillas.jpg',
+        text: 'Gorillas at a Kenyan zoo are running loose after a gloomy employee forgot to lock up properly. Officers on the scene cannot find the runaway gorillas.' },
+      { id: 'kaaba', region: 'mea', at: 0.15, pic: 'news-kaaba.jpg',
+        text: 'The Kaaba is finally abandoned, as discontented Muslims turn to Christianity in search of Christmas spirit and celebrate the birth of Christ.' },
+    ];
+    function breakingNews() {
+      if (!newsCard.classList.contains('hidden')) return;
+      for (const n of NEWS) {
+        if (S.newsShown.has(n.id)) continue;
+        const r = REGIONS.find((x) => x.id === n.region);
+        if ((S.G[r.i] + S.C[r.i]) / (r.pop * 1e6) < n.at) continue;
+        S.newsShown.add(n.id);
+        showNews(n);
+        return;
+      }
+    }
+    function showNews(n) {
+      const wasPaused = S.paused;
+      S.paused = true;
+      clearTimeout(tickT);
+      newsCard.innerHTML = '';
+      const box = A.el('div', 'ob15-card ob15-news-card');
+      const pic = A.el('img', 'ob15-news-pic');
+      pic.src = ART + n.pic;
+      pic.alt = '';
+      pic.draggable = false;
+      const ok = A.el('button', 'ob15-go', 'Continue');
+      ok.type = 'button';
+      ok.addEventListener('click', () => {
+        newsCard.classList.add('hidden');
+        newsCard.innerHTML = '';
+        if (!S.over) setSpeed(wasPaused ? 0 : S.speed);
+      });
+      box.append(A.el('div', 'ob15-news-tag', 'Breaking news'), pic, A.el('p', null, n.text), ok);
+      newsCard.appendChild(box);
+      newsCard.classList.remove('hidden');
+      blip(880, 0.2, 'square', 0.06);
     }
 
     function gloomEvolves(after) {
@@ -814,6 +860,7 @@ Advent.day(15, {
     const MS = { 1: 620, 2: 320, 3: 150 };
     function setSpeed(v) {
       if (!S.started || S.over) return;
+      if (!newsCard.classList.contains('hidden')) return;   // read the news first
       S.paused = v === 0;
       if (v) S.speed = v;
       speedBtns.forEach((b, k) => b.classList.toggle('on', SPEEDS[k][1] === (S.paused ? 0 : S.speed)));
@@ -967,6 +1014,8 @@ Advent.day(15, {
     /* ---------- start and end ---------- */
     function intro() {
       S = fresh();
+      newsCard.classList.add('hidden');
+      newsCard.innerHTML = '';
       layer.innerHTML = '';
       info.classList.add('hidden');
       infoRegion = null;
