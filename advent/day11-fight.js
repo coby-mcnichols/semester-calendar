@@ -25,10 +25,10 @@ Advent.day(11, {
         lines: [['No, that one’s settled.', 'idle'], ['It’s me.', 'angry']] },
       { id: 'hangup', label: '“No, YOU hang up”?', ask: '* “Is it ‘no, YOU hang up first’?”', attack: 'silent',
         lines: [['That’s a different fight.', 'idle'], ['We’re still on that one too.', 'angry']] },
-      { id: 'text', label: 'I didn’t text back?', ask: '* “Did I not text back?”', attack: 'bang',
-        lines: [['You texted back. With a THUMBS UP.', 'angry'], ['...close, but no.', 'surprised']] },
-      { id: 'spoiler', label: 'A spoiler?', ask: '* “Did I spoil something?”', attack: 'crescent',
-        lines: [['Nobody spoiled anything.', 'idle'], ['...did they?', 'surprised'], ['No.', 'angry']] },
+      { id: 'bad', label: 'I said you’re bad?', ask: '* “Is it because I said you’re bad?”', attack: 'bang',
+        lines: [['You DID say that.', 'angry'], ['I’m still mad about it.', 'angry'], ['...but no.', 'surprised']] },
+      { id: 'home', label: 'Everyone’s home?', ask: '* “Is it because I said everyone I love is at home?”', attack: 'crescent',
+        lines: [['Everyone you love is at home?', 'idle'], ['I’m not AT home.', 'angry'], ['...close, but no.', 'surprised']] },
     ];
     const BOOPS = [
       'You did NOT just boop me in the middle of a fight.',
