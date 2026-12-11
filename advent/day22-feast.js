@@ -774,6 +774,11 @@ Advent.day(22, {
       const act = k === ' ' || k === 'Enter' || k === 'e';
       if (!DIRS[k] && !act) return;
       e.preventDefault();
+      if (over.classList.contains('on')) {          // a card is up: Space or Enter presses its button
+        const b = over.querySelector('.fws-btn');
+        if (act && !e.repeat && b) b.click();
+        return;
+      }
       if (talk.classList.contains('on')) {
         const p = pages[pageAt];
         if (p.ask && DIRS[k] && !e.repeat) {

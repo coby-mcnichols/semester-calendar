@@ -130,6 +130,9 @@ html, body {
   animation: pop .28s cubic-bezier(.2,1.4,.4,1);
 }
 #panel.wide { width: min(1100px, 96vw); }
+/* Doors open full screen: the wide games then use the whole screen. */
+:root:fullscreen #panel { max-height: 98vh; }
+:root:fullscreen #panel.wide { width: 98vw; }
 @keyframes pop { from { transform: scale(.85); opacity: 0; } }
 
 #panel-title {

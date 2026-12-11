@@ -74,6 +74,11 @@
     body.innerHTML = '';
     panel.className = day.wide ? 'wide' : '';
     modal.classList.remove('hidden');
+    // Every door plays full screen. The click on the door is what lets the browser do it;
+    // if it says no, the door just opens in the window as before.
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
     // Each visit gets its own copy of the helpers. Once the player leaves, that copy goes
     // quiet, so a game's late timers (confetti, "back to the calendar") can't reach into
     // the next visit: every open starts the game fresh.
@@ -95,6 +100,7 @@
     current = null;
     body.innerHTML = '';
     modal.classList.add('hidden');
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   }
 
   function wiggle(el) {
