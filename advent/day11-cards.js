@@ -315,17 +315,89 @@ window.CardMaking = {
     function finale() {
       wrap.innerHTML = '';
       wrap.classList.add('finale');
+      const head = A.el('div', 'c11-count', 'Pick one to send to someone');
       const row = A.el('div', 'c11-row');
-      done.forEach((src, i) => {
+      let chosen = -1;
+      const imgs = done.map((src, i) => {
         const im = document.createElement('img');
         im.src = src; im.alt = 'Card ' + (i + 1);
+        im.tabIndex = 0;
         im.style.setProperty('--tilt', ((i - 1) * 4) + 'deg');
+        im.addEventListener('click', () => choose(i));
+        im.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(i); } });
         row.appendChild(im);
+        return im;
       });
-      const back = A.el('button', 'btn', opts.onDone ? 'All done! →' : 'Back to the calendar');
+
+      // The note: who it's for and what to say. Sending hands the card to his own email.
+      const form = A.el('div', 'c11-send hidden');
+      const to = document.createElement('input');
+      to.type = 'email'; to.placeholder = 'Their email address'; to.className = 'c11-to';
+      to.setAttribute('aria-label', 'Their email address');
+      const msg = document.createElement('textarea');
+      msg.rows = 4; msg.placeholder = 'Write a message…'; msg.className = 'c11-msg';
+      msg.setAttribute('aria-label', 'Message');
+      const send = A.el('button', 'btn', 'Send it ✉');
+      send.type = 'button';
+      const after = A.el('div', 'c11-after');
+      form.append(to, msg, send, after);
+      // typing in the boxes shouldn't steer anything behind the card maker
+      [to, msg].forEach((el) => el.addEventListener('keydown', (e) => e.stopPropagation()));
+
+      function choose(i) {
+        chosen = i;
+        imgs.forEach((im, k) => im.classList.toggle('chosen', k === i));
+        form.classList.remove('hidden');
+        after.innerHTML = '';
+      }
+
+      const SUBJECT = 'A Christmas card for you';
+      async function cardFile() {
+        const blob = await (await fetch(done[chosen])).blob();
+        return new File([blob], 'christmas-card.png', { type: 'image/png' });
+      }
+      send.addEventListener('click', async () => {
+        if (chosen < 0) return;
+        const file = await cardFile();
+        const text = msg.value.trim();
+        // Phones (and some computers) have a share menu that takes the picture and the words.
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: SUBJECT, text }); return; } catch (e) {
+            if (e && e.name === 'AbortError') return;      // he closed the menu: nothing to do
+          }
+        }
+        // Otherwise (Opera on Windows): copy the card, save a copy, and open an email ready to paste into.
+        let copied = false;
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]);
+            copied = true;
+          }
+        } catch (e) { /* not allowed here: the saved copy still works */ }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file); a.download = 'christmas-card.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+
+        const addr = to.value.trim(), q = encodeURIComponent;
+        after.innerHTML = '';
+        after.appendChild(A.el('p', '', copied
+          ? 'Your card is copied! Open an email below and press Ctrl+V to paste it in. (A copy is also saved in your Downloads.)'
+          : 'Your card is saved in your Downloads. Open an email below and attach christmas-card.png.'));
+        const links = A.el('div', 'c11-links');
+        const gmail = A.el('a', 'btn', 'Open Gmail');
+        gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + q(addr) + '&su=' + q(SUBJECT) + '&body=' + q(text);
+        gmail.target = '_blank'; gmail.rel = 'noopener';
+        const app = A.el('a', 'btn', 'Open my email app');
+        app.href = 'mailto:' + addr + '?subject=' + q(SUBJECT) + '&body=' + q(text);
+        links.append(gmail, app);
+        after.appendChild(links);
+      });
+
+      const back = A.el('button', 'btn c11-done', opts.onDone ? 'All done! →' : 'Back to the calendar');
       back.type = 'button';
       back.addEventListener('click', () => (opts.onDone ? opts.onDone() : A.close()));
-      wrap.append(row, back);
+      wrap.append(head, row, form, back);
       A.celebrate(3800);
     }
 

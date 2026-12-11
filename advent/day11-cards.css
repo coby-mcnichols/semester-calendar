@@ -36,3 +36,20 @@
   width: min(250px, 28vw); aspect-ratio: 1; border: 4px solid #2e1065; background: #fff;
   transform: rotate(var(--tilt)); box-shadow: 0 8px 18px rgba(46,16,101,.2);
 }
+
+/* picking a card and sending it */
+.c11-row img { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.c11-row img:hover { transform: rotate(var(--tilt)) scale(1.04); }
+.c11-row img.chosen { transform: rotate(0deg) scale(1.08); box-shadow: 0 0 0 6px #f0a020, 0 10px 22px rgba(46,16,101,.3); }
+.c11-send { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(520px, 100%); }
+.c11-send.hidden { display: none; }
+.c11-to, .c11-msg {
+  width: 100%; box-sizing: border-box; padding: 10px 12px;
+  font: 400 20px var(--hand); color: #2e1065;
+  background: #fff; border: 3px solid #2e1065; border-radius: 10px;
+}
+.c11-msg { resize: vertical; }
+.c11-after { text-align: center; font: 400 19px var(--hand); color: #2e1065; }
+.c11-after p { margin: 0 0 8px; }
+.c11-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.c11-links .btn { text-decoration: none; }
