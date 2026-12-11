@@ -1,7 +1,7 @@
-/* Day 13: escape room, a second round of door 7 with new puzzles.
+/* Door 19 (file still named day13): escape room, a second round of door 7 with new puzzles.
    Five estimation tests, each scored out of 100; the average must reach 70. */
-Advent.day(13, {
-  title: 'Day 13 · Escape Room',
+Advent.day(19, {
+  title: 'Day 19 · Escape Room',
   mount(root, A) {
     const PASS = 70;
     // The puzzle values.
