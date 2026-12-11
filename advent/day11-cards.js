@@ -15,8 +15,8 @@ window.CardMaking = {
     const S = 600;                                   // card size, in drawing units
     const DPR = Math.min(2, window.devicePixelRatio || 1);
     const load = (n) => { const i = new Image(); i.src = ART + n + '.png'; i.onload = () => render(); return i; };
-    const PAPERS = [1, 2, 3, 4, 5, 6].map((i) => load('paper' + i));
-    const TICKETS = [1, 2, 3, 4, 5].map((i) => load('ticket' + i));
+    const PAPERS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => load('paper' + i));
+    const TICKETS = [1, 2, 3, 4, 5, 6, 7].map((i) => load('ticket' + i));
     // How big each piece is, as its width (tickets) or long side (papers) on the card.
     // Tickets roughly follow real life, with the card about 27 cm across: a boarding pass is
     // about two palms (~20 cm), a rail ticket is card-sized, a phone a bit smaller, and the
@@ -28,9 +28,14 @@ window.CardMaking = {
       [TICKETS[2], 0.27],           // American (on a phone)
       [TICKETS[3], 0.22],           // Vienna
       [TICKETS[4], 0.22],           // Krakow
+      [TICKETS[5], 0.56],           // Bayern v Arsenal match ticket (~15 cm)
+      [TICKETS[6], 0.33],           // Polaroid (~9 cm)
       [PAPERS[1], 0.5 * 2 / 3],     // red
       [PAPERS[2], 0.5 * 2 / 3],     // beige
       [PAPERS[5], 0.5 * 2 / 3],     // mixed greens
+      [PAPERS[6], 0.5],             // gold stripes
+      [PAPERS[7], 0.5],             // dark grey felt
+      [PAPERS[8], 0.5],             // plum
     ]);
     const CUT = { couple: load('cut-couple'), tree: load('cut-tree') };
 
