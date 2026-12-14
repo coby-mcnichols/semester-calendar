@@ -38,8 +38,8 @@ Advent.day(19, {
     const KMH = 330 / MAXS;
     const GRAV = 7200;               // for flying cars
     const LEVELS = {
-      melka: { ai: [0.72, 0.83], grip: 0.27, dmg: 0.6, slot: 4, chaos: [16, 24], calm: 14, name: 'Melka' },
-      coby: { ai: [0.8, 0.905], grip: 0.33, dmg: 1, slot: 7, chaos: [11, 17], calm: 9, name: 'Coby' },
+      melka: { ai: [0.7, 0.8], grip: 0.27, dmg: 0.6, slot: 4, chaos: [16, 24], calm: 14, name: 'Melka' },
+      coby: { ai: [0.78, 0.88], grip: 0.33, dmg: 1, slot: 7, chaos: [11, 17], calm: 9, name: 'Coby' },
     };
     const RIVALS = [
       ['SNT', 'blue'], ['RUD', 'teal'], ['FRO', 'orange'], ['GRN', 'green'],
@@ -100,6 +100,9 @@ Advent.day(19, {
       else ctx.drawImage(IMG[name], i * a.w, 0, a.w, a.h, -w / 2, -h / 2, w, h);
       ctx.restore();
     }
+    // people at one size: s is screen pixels per pixel of her art; the cheerleader sheet is drawn
+    // a little smaller than the drivers' one, so it gets a touch more to match their height
+    const ppl = (name, f, x, y, s, o) => fr(name, f, x, y, AT[name] ? AT[name].w * s * (name.startsWith('cheer') ? 1.06 : 1) : 0, o);
     // a frame as a dark shape: the cheerleader stays a secret until after the race
     const SHADE = {};
     function shaded(name, i) {
@@ -1510,7 +1513,7 @@ Advent.day(19, {
         const by = (b.top - r.top + b.height * 0.66) * H / r.height;
         const k = card.dataset.who;
         const hov = card.matches(':hover');
-        fr(k, hov ? [5, 6][Math.floor(clock * 4) % 2] : 0, cx, by, 230);
+        ppl(k, hov ? [5, 6][Math.floor(clock * 4) % 2] : 0, cx, by, 0.75);
       });
     }
     function drawSuit(dt) {
@@ -1526,9 +1529,9 @@ Advent.day(19, {
       else if (t1 < 2.3) f = 13;
       else if (t1 < 2.8) f = 14;
       else f = 15;
-      fr(k, f, W / 2 - 120, 760, 400);
+      ppl(k, f, W / 2 - 120, 760, 1.3);
       // the other one comes running to cheer
-      fr(other, 4, W / 2 + 300, 770, 330, { shade: true });   // who's that? (revealed after the race)
+      ppl(other, 4, W / 2 + 300, 760, 1.3, { shade: true });   // who's that? (revealed after the race)
       text(LEVELS[k].name, W / 2 - 120, 120, 72, '#ffd23c');
       if (t1 > 3.6) { newRace(); }
     }
@@ -1619,7 +1622,7 @@ Advent.day(19, {
         // drum roll
         const tick = Math.floor(t * (6 + t * 8));
         if (tick !== ui.roll) { ui.roll = tick; beep(180 + t * 120, 0.05); }
-        fr(fan, Math.floor(t * 3) % 2 ? 0 : 4, W / 2, 830 + Math.sin(t * 9) * 3, 380, { shade: true });
+        ppl(fan, Math.floor(t * 3) % 2 ? 0 : 4, W / 2, 830 + Math.sin(t * 9) * 3, 1.9, { shade: true });
         text('Who’s been cheering for you?', W / 2, 150, 54, '#fff6e2');
         return;
       }
@@ -1636,7 +1639,7 @@ Advent.day(19, {
       else if (q < 4.4) f = 15;                                   // the sign
       else f = 16;                                                // a hug, with hearts
       const hop = q < 0.9 ? -Math.sin(q / 0.9 * Math.PI) * 120 : 0;
-      fr(fan, f, W / 2, 830 + hop, 420);
+      ppl(fan, f, W / 2, 830 + hop, 1.9);
       fr('confetti', Math.floor(q * 3), W / 2 - 380, 380 + q * 60, 300, { alpha: Math.max(0, 1 - q / 5) });
       fr('confetti', Math.floor(q * 3) + 1, W / 2 + 380, 330 + q * 70, 300, { alpha: Math.max(0, 1 - q / 5) });
       fr('crew-fx', 6 + Math.floor(q * 4) % 2, W / 2 - 230, 420, 120);
@@ -1658,13 +1661,13 @@ Advent.day(19, {
         const generic = ['racer-blue', 'racer-yellow'];
         others.forEach((p, i) => fr(generic[i], 2 + Math.floor(t * 3) % 2, step[p][0], step[p][1], 150));
         const me = pos === 1 ? [17, 18, 16, 19][Math.floor(t / 1.2) % 4] : [5, 6][Math.floor(t * 3) % 2];
-        fr(who, me, step[pos][0], step[pos][1], 240);
+        ppl(who, me, step[pos][0], step[pos][1], 0.8);
         const run = clamp(t / 2, 0, 1);
-        fr(fan, run < 1 ? 9 + Math.floor(t * 10) % 4 : (Math.floor(t / 1.5) % 2 ? 15 : 16), lerp(-150, W / 2 - 470, run), 820, 260);
+        ppl(fan, run < 1 ? 9 + Math.floor(t * 10) % 4 : (Math.floor(t / 1.5) % 2 ? 15 : 16), lerp(-150, W / 2 - 470, run), 820, 0.8);
         for (let i = 0; i < 3; i++) fr('confetti', i, (i * 530 + t * 80) % (W + 200) - 100, ((t * 160 + i * 300) % (H + 200)) - 100, 260);
       } else {
-        fr(who, [9, 10][Math.floor(t / 1.5) % 2], W / 2 - 160, 800, 300);
-        fr(fan, Math.floor(t / 2) % 2 ? 14 : 16, W / 2 + 200, 810, 300);
+        ppl(who, [9, 10][Math.floor(t / 1.5) % 2], W / 2 - 160, 800, 1.1);
+        ppl(fan, Math.floor(t / 2) % 2 ? 14 : 16, W / 2 + 200, 800, 1.1);
       }
     }
 
@@ -1740,7 +1743,6 @@ Advent.day(19, {
       if (P.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (P.flash * 0.5) + ')'; ctx.fillRect(0, 0, W, H); }
       drawHUD();
       if (mode === 'intro') {
-        fr('gantry', ui.lights, W / 2, 330, 520);
         if (!ui.lightsAt) text('Get ready…', W / 2, 400, 44, '#fff');
       }
     }
