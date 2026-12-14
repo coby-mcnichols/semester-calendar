@@ -97,7 +97,79 @@ Advent.day(13, {
     const hint = A.el('div', 'bos-hint', 'A/D or ←/→ move · Space jump · E or hold the mouse to shoot (aim with the mouse) · ↑/↓ aim · Shift dash · C special · Esc pause');
     const fsBtn = A.el('button', 'bos-fs', '⛶ Full screen');
     fsBtn.type = 'button';
-    bar.append(hint, fsBtn);
+    const muteBtn = A.el('button', 'bos-fs', '🔊 Sound on');
+    muteBtn.type = 'button';
+    const btnRow = A.el('div', 'bos-btnrow');
+    btnRow.append(muteBtn, fsBtn);
+    bar.append(hint, btnRow);
+
+    /* ================= sound: small cartoon effects, made in code ================= */
+    const SND = { ac: null, out: null, noise: null, muted: false, last: {} };
+    function unlock() {
+      if (SND.ac) { if (SND.ac.state === 'suspended') SND.ac.resume(); return; }
+      try { SND.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+      const c = SND.ac;
+      SND.out = c.createGain(); SND.out.gain.value = SND.muted ? 0 : 0.8;
+      const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+      SND.out.connect(comp); comp.connect(c.destination);
+      const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = nb.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      SND.noise = nb;
+    }
+    muteBtn.addEventListener('click', () => {
+      SND.muted = !SND.muted;
+      muteBtn.textContent = SND.muted ? '🔇 Sound off' : '🔊 Sound on';
+      if (SND.out) SND.out.gain.value = SND.muted ? 0 : 0.8;
+      muteBtn.blur();
+    });
+    // a tone that slides from f0 to f1
+    function tone(type, f0, f1, len, vol, at) {
+      const c = SND.ac, t = c.currentTime + (at || 0);
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(SND.out); o.start(t); o.stop(t + len + 0.02);
+    }
+    // a burst of noise through a filter
+    function hiss(type, freq, len, vol, at) {
+      const c = SND.ac, t = c.currentTime + (at || 0);
+      const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = SND.noise; f.type = type; f.frequency.value = freq;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      src.connect(f); f.connect(g); g.connect(SND.out); src.start(t, Math.random() * 0.5, len + 0.05);
+    }
+    const SFX = {
+      pew: () => tone('square', 980, 520, 0.07, 0.035),
+      big: () => { tone('square', 520, 180, 0.22, 0.09); tone('sine', 260, 120, 0.25, 0.12); },
+      super: () => { hiss('bandpass', 1400, 0.45, 0.25); [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.25, 0.08, i * 0.05)); },
+      hit: () => { hiss('bandpass', 2200, 0.05, 0.12); tone('triangle', 420, 300, 0.05, 0.05); },
+      meow: () => { tone('sine', 700, 1300, 0.12, 0.12); tone('sine', 1300, 500, 0.25, 0.1, 0.11); },
+      hurt: () => { tone('square', 420, 110, 0.35, 0.13); hiss('lowpass', 900, 0.25, 0.25); },
+      dash: () => hiss('highpass', 1800, 0.18, 0.18),
+      jump: () => tone('square', 300, 620, 0.12, 0.05),
+      heart: () => { tone('triangle', 660, 660, 0.1, 0.12); tone('triangle', 990, 990, 0.18, 0.12, 0.09); },
+      bubble: () => [784, 988, 1175, 1568].forEach((f, i) => tone('sine', f, f * 1.02, 0.14, 0.08, i * 0.05)),
+      boom: () => { hiss('lowpass', 500, 0.6, 0.5); tone('sine', 120, 40, 0.5, 0.25); },
+      slam: () => { hiss('lowpass', 300, 0.35, 0.55); tone('sine', 90, 35, 0.35, 0.3); },
+      warn: () => { tone('square', 880, 880, 0.07, 0.05); tone('square', 880, 880, 0.07, 0.05, 0.12); },
+      count: () => tone('square', 440, 440, 0.16, 0.08),
+      go: () => { tone('square', 880, 880, 0.35, 0.09); tone('triangle', 1320, 1320, 0.35, 0.05); },
+      ko: () => { hiss('lowpass', 700, 0.9, 0.5); tone('sine', 150, 45, 0.8, 0.3); [1046, 1318, 1568].forEach((f, i) => tone('triangle', f, f, 0.6, 0.06, 0.3 + i * 0.08)); },
+      stamp: () => { hiss('lowpass', 250, 0.25, 0.7); tone('sine', 110, 50, 0.2, 0.35); },
+      fanfare: () => [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(i < 4 ? 'square' : 'triangle', f, f, i < 4 ? 0.14 : 0.5, 0.06, i * 0.13)),
+      lose: () => [392, 370, 349, 294].forEach((f, i) => tone('triangle', f, f * (i === 3 ? 0.9 : 1), i === 3 ? 0.7 : 0.28, 0.1, i * 0.3)),
+    };
+    // play one, but not more often than every `gap` seconds (for the rapid ones)
+    function sfx(name, gap) {
+      if (!SND.ac || SND.muted) return;
+      const now = SND.ac.currentTime;
+      if (gap && SND.last[name] != null && now - SND.last[name] < gap) return;
+      SND.last[name] = now;
+      try { SFX[name](); } catch (e) { /* no sound */ }
+    }
+    window.addEventListener('keydown', unlock, true);
+    wrap.addEventListener('pointerdown', unlock, true);
     wrap.append(stage, bar);
     root.appendChild(wrap);
     const ctx = cv.getContext('2d');
@@ -402,7 +474,7 @@ Advent.day(13, {
       const locked = c.hurt > 0 || c.special > 0;
       c.duck = !!c.on && down && !locked && c.dash <= 0;
       if (canAct && hit.has('dash') && c.dashCool <= 0 && !locked && (c.on || c.airDash)) {
-        c.dash = C.dashTime; c.dashCool = C.dashCool;
+        c.dash = C.dashTime; c.dashCool = C.dashCool; sfx('dash');
         if (!c.on) c.airDash = false;
         if (L) c.face = -1; if (R) c.face = 1;
         addFx('cloudpuff', c.x - c.face * 40, c.y - 20, { f0: 0, n: 1, life: 0.3, s: 0.8, alpha: 0.8, vx: -c.face * 60 });
@@ -423,7 +495,7 @@ Advent.day(13, {
         if (c.on && down && c.on !== plane) {
           c.ignore = c.on; c.drop = 0.25; c.on = null; c.buffer = 0; c.coyote = 0;
         } else if (c.on || c.coyote > 0) {
-          c.vy = -C.jump; c.on = null; c.buffer = 0; c.coyote = 0;
+          c.vy = -C.jump; c.on = null; c.buffer = 0; c.coyote = 0; sfx('jump');
         }
       }
       if (c.dash <= 0) {
@@ -490,7 +562,7 @@ Advent.day(13, {
     function hurtCoby() {
       const c = coby;
       if (GOD || c.inv > 0 || c.dead || c.bubble > 0 || mode !== 'play') return;
-      c.hearts--;
+      c.hearts--; sfx('hurt');
       c.hurt = C.hurtTime; c.inv = C.invTime; c.dash = 0;
       hurtFlash = 0.35; lostAt = time;
       addFx('heart-pop', c.x, c.y - 150, { f0: 1, n: 1, life: 0.9, s: 0.9, vy: -60 });
@@ -504,7 +576,7 @@ Advent.day(13, {
     function die(fell) {
       const c = coby;
       if (c.dead) return;
-      c.dead = true; c.hearts = 0; c.vy = fell ? 0 : -300;
+      c.dead = true; c.hearts = 0; c.vy = fell ? 0 : -300; sfx('lose');
       mode = 'dead';
       tasks = [];
       if (!fell) addFx('coby-ghost', c.x, c.y - 80, { vy: -90, life: 2.2, pixel: true, s: 0.7, alpha: 0.9, wob: 1 });
@@ -514,6 +586,7 @@ Advent.day(13, {
 
     /* ================= Coby's hearts ================= */
     function fire(spr, dmg, s, big, pierce) {
+      sfx(spr === 'heart' ? 'pew' : spr === 'heart-big' ? 'big' : 'super', spr === 'heart' ? 0.1 : 0);
       const c = coby;
       const a = c.aimA != null ? c.aimA : (c.face < 0 ? Math.PI : 0);
       const vx = Math.cos(a), vy = Math.sin(a);
@@ -536,6 +609,7 @@ Advent.day(13, {
       shots = shots.filter((s) => s.life > 0);
     }
     function landHit(s, x, y) {
+      sfx('hit', 0.07);
       if (!s.pierce) { s.life = 0; addFx('heart-pop', x, y, { f0: 0, n: 1, life: 0.18, s: s.dmg > 1 ? 0.6 : 0.4 }); }
       else addFx('heart-pop', x, y, { f0: 3, n: 1, life: 0.25, s: 0.6 });
     }
@@ -575,6 +649,7 @@ Advent.day(13, {
       fx = fx.filter((e) => e.t < e.life);
     }
     function tele(kind, x, y, life, o) {
+      if (kind === 'warn' || kind === 'bang') sfx('warn', 0.35);
       const t = { kind, x, y, life, t: 0, ...o };
       teles.push(t);
       return t;
@@ -729,7 +804,7 @@ Advent.day(13, {
       yield AT[form.deadSpr].n / 6 + 0.3;
       // ...and gets stamped
       form.deadSpr = 'd' + (bi + 1) + '-ok'; form.t = 0; form.okStep = 0;
-      yield 0.45; shake = 12; form.okStep = 1;
+      yield 0.45; shake = 12; form.okStep = 1; sfx('stamp');
       yield 0.6; form.okStep = 2;
       yield 1.6;
       form = null;
@@ -797,7 +872,7 @@ Advent.day(13, {
       for (const p of allPlats()) if (p.solid && Math.abs(p.x - x) < p.hw && p.y >= coby.y - 5 && p.y < floorY) floorY = p.y;
       h.spr = HAND() + '-slam'; h.safe = false; h.vy = 2600;
       yield () => h.y + h.hh >= floorY;
-      h.y = floorY - h.hh; h.vy = 0;
+      h.y = floorY - h.hh; h.vy = 0; sfx('slam');
       shake = Math.max(shake, 10);
       addFx('cloudpuff', x - 110, floorY + 10, { f0: 0, n: 1, life: 0.4, s: 1.2 });
       addFx('cloudpuff', x + 110, floorY + 10, { f0: 0, n: 1, life: 0.4, s: 1.2 });
@@ -1220,10 +1295,10 @@ Advent.day(13, {
         if (g.x > b.x - 30 && g.x < b.x + b.w + 30 && g.y > b.y - 30 && g.y - 50 < b.y + b.h) {
           g.got = true;
           if (g.heart) {
-            coby.hearts = Math.min(CFG.hearts, coby.hearts + 1);
+            coby.hearts = Math.min(CFG.hearts, coby.hearts + 1); sfx('heart');
             addFx('heart-pop', g.x, g.y - 25, { f0: 0, n: 1, life: 0.35, s: 0.7 });
           } else {
-            coby.bubble = CFG.bubble; coby.bubbleT = 0;
+            coby.bubble = CFG.bubble; coby.bubbleT = 0; sfx('bubble');
             addFx('heart-pop', g.x, g.y - 25, { f0: 3, n: 1, life: 0.3, s: 0.5 });
           }
         }
@@ -1244,6 +1319,7 @@ Advent.day(13, {
       k.task = spawn(CAT_AI[kind], k);
     }
     function killCat(k) {
+      sfx('meow');
       k.dying = true; k.task && (k.task.dead = true);
       k.hidden = false;
       k.t = 0; k.vx = k.face * -60; k.vy = -260;
@@ -1392,7 +1468,7 @@ Advent.day(13, {
       },
     };
     function explode(b, p) {
-      b.life = 0;
+      b.life = 0; sfx('boom', 0.15);
       addFx('boom', b.x, b.y - 30, { fps: 14, s: 1.5 });
       shake = Math.max(shake, 8);
       if (p === plane) plane.flash = 0.3;
@@ -1691,7 +1767,12 @@ Advent.day(13, {
     }
 
     /* ================= HUD ================= */
-    function banner(kind, life, o) { banners.push({ kind, life, t: 0, ...o }); }
+    function banner(kind, life, o) {
+      banners.push({ kind, life, t: 0, ...o });
+      if (kind === 'count' || kind === 'fx-ready') sfx('count');
+      else if (kind === 'fx-fight') sfx('go');
+      else if (kind === 'fx-ko') sfx('ko');
+    }
     function drawHud(dt) {
       if (mode === 'title' || mode === 'ending' || !coby) return;
       // hearts
@@ -1765,7 +1846,7 @@ Advent.day(13, {
       A.celebrate(5000);
       spawn(function* () {
         // VISA APPROVED!
-        ending.step = 1; yield 0.4; shake = 14; ending.stamped = true;
+        ending.step = 1; yield 0.4; shake = 14; ending.stamped = true; sfx('stamp'); sfx('fanfare');
         yield 3.0;
         // Coby walks to the middle cloud, Melka comes in
         ending.step = 2;
@@ -2188,6 +2269,8 @@ Advent.day(13, {
       window.removeEventListener('keydown', keydown, true);
       window.removeEventListener('keyup', keyup, true);
       window.removeEventListener('blur', blur);
+      window.removeEventListener('keydown', unlock, true);
+      if (SND.ac) SND.ac.close();
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     };
   },

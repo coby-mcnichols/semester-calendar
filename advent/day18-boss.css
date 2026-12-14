@@ -33,6 +33,7 @@
   border-radius: 8px; padding: 4px 10px; font: inherit; font-weight: 700; cursor: pointer;
 }
 .bos-fs:hover { background: #fff6e2; }
+.bos-btnrow { display: flex; gap: 8px; flex: none; }
 
 /* one frame of a sprite strip */
 .bos-pic { background-repeat: no-repeat; width: 100%; }
