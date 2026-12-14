@@ -315,22 +315,31 @@ window.CardMaking = {
     function finale() {
       wrap.innerHTML = '';
       wrap.classList.add('finale');
-      const head = A.el('div', 'c11-count', 'Pick one to send to someone');
       const row = A.el('div', 'c11-row');
-      let chosen = -1;
+      done.forEach((src, i) => {
+        const im = document.createElement('img');
+        im.src = src; im.alt = 'Card ' + (i + 1);
+        im.style.setProperty('--tilt', ((i - 1) * 4) + 'deg');
+        row.appendChild(im);
+      });
+
+      // A pop-up over the finished cards: pick one, say who it's for and what to say.
+      // Sending hands the card to his own email.
+      const pop = A.el('div', 'c11-pop');
+      const box = pop.appendChild(A.el('div', 'c11-popbox'));
+      box.appendChild(A.el('div', 'c11-count', 'Send one of your cards to someone?'));
+      const pick = box.appendChild(A.el('div', 'c11-pick'));
+      let chosen = 0;
       const imgs = done.map((src, i) => {
         const im = document.createElement('img');
         im.src = src; im.alt = 'Card ' + (i + 1);
         im.tabIndex = 0;
-        im.style.setProperty('--tilt', ((i - 1) * 4) + 'deg');
         im.addEventListener('click', () => choose(i));
         im.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(i); } });
-        row.appendChild(im);
+        pick.appendChild(im);
         return im;
       });
-
-      // The note: who it's for and what to say. Sending hands the card to his own email.
-      const form = A.el('div', 'c11-send hidden');
+      const form = box.appendChild(A.el('div', 'c11-send'));
       const to = document.createElement('input');
       to.type = 'email'; to.placeholder = 'Their email address'; to.className = 'c11-to';
       to.setAttribute('aria-label', 'Their email address');
@@ -347,9 +356,16 @@ window.CardMaking = {
       function choose(i) {
         chosen = i;
         imgs.forEach((im, k) => im.classList.toggle('chosen', k === i));
-        form.classList.remove('hidden');
         after.innerHTML = '';
       }
+      choose(0);
+      const notNow = A.el('button', 'c11-notnow', 'Not now');
+      notNow.type = 'button';
+      notNow.addEventListener('click', () => pop.classList.add('hidden'));
+      box.appendChild(notNow);
+      const again = A.el('button', 'btn c11-again', 'Send a card ✉');
+      again.type = 'button';
+      again.addEventListener('click', () => pop.classList.remove('hidden'));
 
       const SUBJECT = 'A Christmas card for you';
       async function cardFile() {
@@ -397,8 +413,9 @@ window.CardMaking = {
       const back = A.el('button', 'btn c11-done', opts.onDone ? 'All done! →' : 'Back to the calendar');
       back.type = 'button';
       back.addEventListener('click', () => (opts.onDone ? opts.onDone() : A.close()));
-      wrap.append(head, row, form, back);
+      wrap.append(row, again, back, pop);
       A.celebrate(3800);
+      setTimeout(() => to.focus(), 50);
     }
 
     // the cut-out pictures may still be loading: rebuild the card when they arrive

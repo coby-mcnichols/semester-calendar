@@ -37,12 +37,27 @@
   transform: rotate(var(--tilt)); box-shadow: 0 8px 18px rgba(46,16,101,.2);
 }
 
-/* picking a card and sending it */
-.c11-row img { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
-.c11-row img:hover { transform: rotate(var(--tilt)) scale(1.04); }
-.c11-row img.chosen { transform: rotate(0deg) scale(1.08); box-shadow: 0 0 0 6px #f0a020, 0 10px 22px rgba(46,16,101,.3); }
-.c11-send { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(520px, 100%); }
-.c11-send.hidden { display: none; }
+/* the send pop-up over the finished cards */
+.cards11.finale { position: relative; }
+.c11-pop {
+  position: absolute; inset: 0; z-index: 5; border-radius: 18px;
+  background: rgba(46, 16, 101, .35); display: flex; align-items: center; justify-content: center; padding: 14px;
+}
+.c11-pop.hidden { display: none; }
+.c11-popbox {
+  width: min(560px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box;
+  background: #c6f7f4; border: 5px solid #2e1065; border-radius: 16px; padding: 16px 18px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  box-shadow: 0 14px 30px rgba(46,16,101,.35); animation: pop .25s cubic-bezier(.2,1.4,.4,1);
+}
+.c11-pick { display: flex; gap: 12px; justify-content: center; }
+.c11-pick img {
+  width: min(120px, 24vw); aspect-ratio: 1; border: 3px solid #2e1065; background: #fff; cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.c11-pick img:hover { transform: scale(1.04); }
+.c11-pick img.chosen { transform: scale(1.1); box-shadow: 0 0 0 5px #f0a020; }
+.c11-send { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
 .c11-to, .c11-msg {
   width: 100%; box-sizing: border-box; padding: 10px 12px;
   font: 400 20px var(--hand); color: #2e1065;
@@ -53,3 +68,4 @@
 .c11-after p { margin: 0 0 8px; }
 .c11-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .c11-links .btn { text-decoration: none; }
+.c11-notnow { background: none; border: 0; font: 400 19px var(--hand); color: #2e1065; text-decoration: underline; cursor: pointer; }
