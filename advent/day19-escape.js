@@ -1,9 +1,9 @@
-/* Door 13 (file still named day19): escape room, a harder round of door 7 with new puzzles
-   (it used to be door 19, after the round that is now door 19).
+/* Door 18 (file still named day19): escape room, a harder round of door 7 with new puzzles
+   (it was door 19, then door 13, and is now door 18).
    Two days in one: ten estimation tests (two rounds of five), each scored out of 100;
    the average must reach 70. */
-Advent.day(13, {
-  title: 'Day 13 · Escape Room',
+Advent.day(18, {
+  title: 'Day 18 · Escape Room',
   mount(root, A) {
     const PASS = 70;
     // The puzzle values: two days in one (Perceptle #99, then #142).

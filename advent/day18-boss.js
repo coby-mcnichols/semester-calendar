@@ -1,4 +1,4 @@
-/* Day 18: Getting Things Out Of The Way. A Cuphead-style boss rush in the Christmas night sky.
+/* Door 13 (file still named day18): Getting Things Out Of The Way. A Cuphead-style boss rush in the Christmas night sky.
    Coby fights the three fiancé-visa forms (I-129F, DS-160, I-134) with gingerbread hearts,
    hopping between clouds (fall off and it's over) and riding the Christmas plane when it comes.
 
@@ -20,8 +20,8 @@
 
    Testing: ?peek&d18=2 or 3 starts at that form, d18=end shows the ending,
    d18=weak gives the forms very little health, d18=god means Coby can't be hurt. */
-Advent.day(18, {
-  title: 'Day 18 · Getting Things Out Of The Way',
+Advent.day(13, {
+  title: 'Day 13 · Getting Things Out Of The Way',
   wide: true,
   mount(root, A) {
     const ART = 'assets/advent/door18-boss/';
