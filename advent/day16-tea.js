@@ -445,8 +445,8 @@ function mountTea(root, A) {
     return () => { alive = false; };
 }
 
-Advent.day(16, {
-  title: 'Day 16 · Christmas Cards, then a Warm Drink',
+Advent.day(25, {
+  title: 'Day 25 · Christmas Cards, then a Warm Drink',
   wide: true,
   mount(root, A) {
     let cleanup = null, alive = true;

@@ -5,7 +5,7 @@
    below. Drag pieces to move them; hold one by a corner and it dangles and swings. Later pieces
    stack on top.
    Three cards, then they're laid out together.
-   No door of its own any more: it opens door 16, before the drinks
+   No door of its own any more: it opens door 25, before the drinks
    (day16-tea.js mounts it), so it registers as window.CardMaking. */
 window.CardMaking = {
   // opts.onDone: called from the last screen's button instead of going back to the calendar

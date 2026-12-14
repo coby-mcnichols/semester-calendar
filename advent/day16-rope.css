@@ -1,0 +1,109 @@
+/* Day 16: Churu Drop. One 16:9 canvas; the bar and the screens over it are sized in cqw of .cr-stage. */
+.cr {
+  width: min(100%, calc((94vh - 110px) * 16 / 9));
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Nunito', sans-serif;
+  color: #4a2a1a;
+}
+.cr-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #3a2430;
+  box-shadow: 0 0 0 4px #5a2a1c, 0 10px 24px rgba(40, 15, 10, .35);
+  container-type: inline-size;
+}
+.cr-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+
+.cr-hud {
+  position: absolute; left: 1cqw; right: 1cqw; top: .8cqw;
+  display: flex; align-items: center; gap: .8cqw;
+  pointer-events: none;
+}
+.cr-hud.hidden { display: none; }
+.cr-level {
+  padding: .4cqw 1.2cqw; border-radius: 2cqw;
+  background: rgba(255, 246, 225, .92); box-shadow: 0 .25cqw 0 rgba(90, 42, 28, .5);
+  font-weight: 900; font-size: 1.4cqw;
+}
+.cr-ties { display: flex; gap: .3cqw; }
+.cr-ties img { width: 3.6cqw; height: 3.6cqw; object-fit: contain; }
+.cr-gap { flex: 1; }
+.cr-help {
+  position: absolute; left: 1cqw; top: 5.4cqw; max-width: 46cqw;
+  padding: .3cqw .9cqw; border-radius: 1.2cqw;
+  background: rgba(255, 246, 225, .8); font-weight: 800; font-size: 1.05cqw; color: #6a3a26;
+  pointer-events: none; animation: cr-pop .3s ease-out;
+}
+.cr-help.hidden { display: none; }
+.cr-btn {
+  pointer-events: auto; border: 0; padding: 0; background: none; cursor: pointer;
+  width: 6cqw; transition: transform .1s;
+}
+.cr-btn img { width: 100%; display: block; }
+.cr-btn:hover { transform: scale(1.06); }
+.cr-btn:active { transform: scale(.95); }
+
+.cr-screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2cqw;
+}
+.cr-screen.hidden { display: none; }
+.cr-screen.dim { background: rgba(30, 14, 20, .45); }
+.cr-screen.pick { background: radial-gradient(circle at 50% 40%, #fff2d6, #e7b98a 60%, #b96f55); }
+.cr-title { margin: 0; font-family: 'Patrick Hand', cursive; font-weight: 400; font-size: 6cqw; color: #7a2a1e; }
+.cr-title.small { font-size: 3.6cqw; }
+.cr-sub { margin: 0; font-weight: 800; font-size: 1.7cqw; text-align: center; }
+.cr-sub.small { font-size: 1.3cqw; opacity: .8; }
+.cr-cats { display: flex; gap: 5cqw; }
+.cr-cat {
+  border: 0; padding: 0; background: none; cursor: pointer; width: 20cqw;
+  transition: transform .15s; animation: cr-bob 2.4s ease-in-out infinite;
+}
+.cr-cat:nth-child(2) { animation-delay: -1.2s; }
+.cr-cat img { width: 100%; display: block; filter: drop-shadow(0 .5cqw .4cqw rgba(60, 20, 10, .35)); }
+.cr-cat:hover { transform: scale(1.07) rotate(-2deg); }
+@keyframes cr-bob { 50% { translate: 0 -.8cqw; } }
+.cr-link {
+  border: 0; background: none; cursor: pointer; font: inherit; font-weight: 800; font-size: 1.3cqw;
+  color: #7a2a1e; text-decoration: underline;
+}
+
+.cr-panel { position: relative; width: 52cqw; animation: cr-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+.cr-panel.lose { width: 44cqw; }
+.cr-panel > img:first-child { width: 100%; display: block; filter: drop-shadow(0 .8cqw 1cqw rgba(0, 0, 0, .35)); }
+.cr-miss { position: absolute; width: 11%; }
+.cr-hot { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 40%; }
+.cr-hot:hover { background: rgba(255, 255, 255, .25); }
+.cr-why {
+  position: absolute; left: 0; right: 0; top: 100%; margin: 1cqw 0 0; text-align: center;
+  font-weight: 900; font-size: 1.8cqw; color: #fff6e1; text-shadow: 0 .2cqw .3cqw rgba(0, 0, 0, .6);
+}
+@keyframes cr-pop { from { transform: scale(.6); opacity: 0; } }
+
+/* the last room's ending */
+.cr-screen.finale { background: rgba(30, 14, 20, .72); }
+.cr-finale { height: 28cqw; transition: height .4s; display: flex; align-items: flex-end; justify-content: center; }
+.cr-finale img { height: 22cqw; transition: transform .25s; transform-origin: 50% 80%; }
+.cr-finale.parker img { height: 18cqw; }
+.cr-finale img.stare { transform: scale(1.35); }
+.cr-finale img.hop { animation: cr-hop .26s ease-out; }
+.cr-finale img.tip { transform-origin: 50% 50%; transform: rotate(80deg); }
+.cr-finale img.back { transform-origin: 50% 50%; transform: rotate(180deg); animation: cr-wiggle .5s ease-in-out infinite; }
+.cr-finale.small { height: 13cqw; }
+.cr-finale.small img { height: 11cqw; }
+@keyframes cr-hop { 50% { translate: 0 -4cqw; } }
+@keyframes cr-wiggle { 50% { rotate: 8deg; } }
+.cr-say {
+  min-height: 3cqw; margin: 0; font-family: 'Patrick Hand', cursive; font-size: 3.2cqw; color: #fff6e1;
+  text-shadow: 0 .2cqw .4cqw rgba(0, 0, 0, .6);
+}
+.cr-done {
+  display: flex; flex-direction: column; align-items: center; gap: .8cqw;
+  padding: 1.5cqw 3cqw; border-radius: 2cqw; background: rgba(255, 246, 225, .95);
+  animation: cr-pop .35s ease-out;
+}
