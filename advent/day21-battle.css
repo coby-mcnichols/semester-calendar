@@ -182,3 +182,12 @@
   font-family: 'Pixelify Sans', sans-serif; font-size: 1.5cqw; font-weight: 700;
 }
 .sd-log .sd-chat { color: #8c2b22; font-weight: 800; }
+
+/* the music button */
+.sd { position: relative; }
+.sd-mute {
+  position: absolute; top: 8px; right: 8px; z-index: 30;
+  width: 38px; height: 38px; border-radius: 50%; border: 2px solid #2a1a14;
+  background: rgba(247, 236, 214, .9); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.sd-mute:hover { background: #fff6e2; }

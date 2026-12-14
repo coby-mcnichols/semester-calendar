@@ -104,6 +104,163 @@ Advent.day(14, {
     wrap.append(stage, controls, log, hint);
     root.appendChild(wrap);
 
+    /* ---------- music: an original chiptune score in the old handheld style, played in code ----------
+       Two pulse voices (lead and a quick arpeggio), a triangle bass and noise drums, like the old
+       handhelds had. Each song is bars of 16 steps; the lead is [note, steps] pairs, '.' is a rest;
+       chords name the arpeggio and the bass. Melodies are mine, not from any game. */
+    const MUS = { ac: null, out: null, waves: {}, noise: null, song: null, name: null, step: 0, next: 0, timer: 0, muted: false };
+    const CHORD = { Am: ['A', 'C', 'E'], C: ['C', 'E', 'G'], F: ['F', 'A', 'C'], G: ['G', 'B', 'D'], E: ['E', 'G#', 'B'], Dm: ['D', 'F', 'A'] };
+    const SEMI = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+    const hz = (n) => { const m = /^([A-G]#?)(\d)$/.exec(n); return 440 * Math.pow(2, (SEMI[m[1]] + (+m[2] + 1) * 12 - 69) / 12); };
+    const SONGS = {
+      // walking up through the forest: easy-going, in C
+      route: { bpm: 104, loop: 0, drums: 'soft', arp: false, swing: 0,
+        chords: ['C', 'F', 'G', 'C', 'Am', 'F', 'G', 'C'],
+        lead: [
+          [['E5', 4], ['G5', 4], ['C6', 4], ['G5', 4]], [['A5', 6], ['G5', 2], ['F5', 4], ['A5', 4]],
+          [['G5', 4], ['D5', 4], ['B4', 4], ['D5', 4]], [['E5', 8], ['C5', 4], ['.', 4]],
+          [['C5', 4], ['E5', 4], ['A5', 4], ['G5', 4]], [['F5', 4], ['A5', 4], ['C6', 4], ['A5', 4]],
+          [['B5', 4], ['A5', 2], ['G5', 2], ['F5', 4], ['D5', 4]], [['C5', 12], ['.', 4]],
+        ] },
+      // the battle: fast, in A minor, a run-up then the loop
+      battle: { bpm: 152, loop: 2, drums: 'drive', arp: true,
+        chords: ['Am', 'E', 'Am', 'Am', 'F', 'G', 'Am', 'Am', 'F', 'E', 'Dm', 'Am', 'Dm', 'E', 'F', 'G', 'Am', 'E'],
+        lead: [
+          [['A4', 1], ['C5', 1], ['E5', 1], ['A5', 1], ['C6', 1], ['E6', 1], ['A6', 10]],
+          [['E5', 2], ['E5', 2], ['.', 2], ['E5', 2], ['G#5', 4], ['B5', 4]],
+          [['A4', 2], ['C5', 2], ['E5', 4], ['D5', 2], ['C5', 2], ['B4', 4]],
+          [['C5', 2], ['B4', 2], ['A4', 2], ['E4', 2], ['A4', 4], ['.', 4]],
+          [['F4', 2], ['A4', 2], ['C5', 4], ['D5', 2], ['C5', 2], ['A4', 4]],
+          [['G4', 2], ['B4', 2], ['D5', 4], ['E5', 2], ['D5', 2], ['B4', 2], ['G4', 2]],
+          [['A4', 2], ['C5', 2], ['E5', 4], ['A5', 4], ['G5', 2], ['E5', 2]],
+          [['F5', 2], ['E5', 2], ['D5', 2], ['C5', 2], ['B4', 4], ['C5', 4]],
+          [['A4', 4], ['C5', 2], ['F5', 4], ['E5', 2], ['D5', 2], ['C5', 2]],
+          [['B4', 4], ['G#4', 4], ['E4', 4], ['G#4', 2], ['B4', 2]],
+          [['D5', 6], ['F5', 2], ['A5', 4], ['F5', 4]],
+          [['E5', 6], ['C5', 2], ['A4', 4], ['C5', 4]],
+          [['D5', 2], ['E5', 2], ['F5', 4], ['A5', 2], ['G5', 2], ['F5', 4]],
+          [['E5', 8], ['G#5', 4], ['B5', 4]],
+          [['A5', 4], ['G5', 2], ['F5', 2], ['E5', 4], ['F5', 2], ['G5', 2]],
+          [['G5', 4], ['F5', 2], ['E5', 2], ['D5', 4], ['E5', 2], ['F5', 2]],
+          [['E5', 4], ['C5', 2], ['A4', 2], ['C5', 4], ['E5', 4]],
+          [['B4', 2], ['C5', 2], ['D5', 2], ['E5', 2], ['G#5', 4], ['B5', 4]],
+        ] },
+      // "!": he's spotted her
+      spot: { bpm: 180, loop: null, drums: 'none', arp: false,
+        chords: ['E'], lead: [[['B5', 1], ['E6', 3], ['.', 12]]] },
+      // victory: a fanfare, then a happy little loop
+      victory: { bpm: 132, loop: 2, drums: 'soft', arp: true,
+        chords: ['C', 'C', 'C', 'Am', 'F', 'G'],
+        lead: [
+          [['G4', 2], ['C5', 2], ['E5', 2], ['G5', 6], ['E5', 2], ['G5', 2]],
+          [['C6', 12], ['.', 4]],
+          [['G5', 2], ['E5', 2], ['C5', 2], ['E5', 2], ['G5', 4], ['C6', 4]],
+          [['A5', 4], ['E5', 4], ['C5', 4], ['E5', 4]],
+          [['F5', 2], ['A5', 2], ['C6', 4], ['A5', 2], ['F5', 2], ['A5', 4]],
+          [['G5', 4], ['B5', 4], ['D6', 4], ['B5', 4]],
+        ] },
+      // defeat: slow and a bit sad, once
+      defeat: { bpm: 84, loop: null, drums: 'none', arp: false,
+        chords: ['Am', 'E', 'Am'],
+        lead: [[['E5', 4], ['D5', 4], ['C5', 4], ['B4', 4]], [['C5', 4], ['B4', 4], ['G#4', 8]], [['A4', 14], ['.', 2]]] },
+    };
+    function musInit() {
+      if (MUS.ac) { if (MUS.ac.state === 'suspended') MUS.ac.resume(); return; }
+      try { MUS.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+      const c = MUS.ac;
+      MUS.out = c.createGain(); MUS.out.gain.value = MUS.muted ? 0 : 0.5; MUS.out.connect(c.destination);
+      // narrow pulse waves, the old handheld sound
+      const pulse = (duty) => {
+        const n = 32, re = new Float32Array(n), im = new Float32Array(n);
+        for (let k = 1; k < n; k++) im[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty);
+        return c.createPeriodicWave(re, im);
+      };
+      MUS.waves = { lead: pulse(0.25), arp: pulse(0.125) };
+      const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = nb.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      MUS.noise = nb;
+    }
+    function voice(wave, f, t, len, vol, glide) {
+      const c = MUS.ac, o = c.createOscillator(), g = c.createGain();
+      if (wave === 'tri') o.type = 'triangle'; else o.setPeriodicWave(MUS.waves[wave]);
+      o.frequency.setValueAtTime(f, t);
+      if (glide) o.frequency.exponentialRampToValueAtTime(f * glide, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005);
+      g.gain.setValueAtTime(vol, t + Math.max(0.01, len - 0.03)); g.gain.linearRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(MUS.out); o.start(t); o.stop(t + len + 0.02);
+    }
+    function drum(kind, t) {
+      const c = MUS.ac, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      const len = kind === 'kick' ? 0.12 : kind === 'snare' ? 0.1 : 0.03;
+      src.buffer = MUS.noise;
+      f.type = kind === 'kick' ? 'lowpass' : kind === 'snare' ? 'bandpass' : 'highpass';
+      f.frequency.value = kind === 'kick' ? 180 : kind === 'snare' ? 1800 : 7000;
+      g.gain.setValueAtTime(kind === 'kick' ? 0.9 : kind === 'snare' ? 0.35 : 0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      src.connect(f); f.connect(g); g.connect(MUS.out); src.start(t, Math.random() * 0.5, len + 0.02);
+      if (kind === 'kick') voice('tri', 120, t, 0.1, 0.5, 0.4);
+    }
+    // what plays on one step of a song
+    function playStep(song, step, t) {
+      const bar = Math.floor(step / 16), s16 = step % 16, dt = 60 / song.bpm / 4;
+      const chord = CHORD[song.chords[bar]];
+      // lead
+      let at = 0;
+      for (const [n, len] of song.lead[bar]) {
+        if (at === s16 && n !== '.') voice('lead', hz(n), t, len * dt * 0.92, 0.11);
+        at += len;
+      }
+      // arpeggio: the chord, up and down, every step
+      if (song.arp && chord) {
+        const seq = [chord[0] + '4', chord[1] + (SEMI[chord[1]] < SEMI[chord[0]] ? '5' : '4'), chord[2] + (SEMI[chord[2]] < SEMI[chord[0]] ? '5' : '4')];
+        voice('arp', hz(seq[[0, 1, 2, 1][s16 % 4]]), t, dt * 0.8, 0.035);
+      }
+      // bass: root, octaves on the eighths (the battle), or held roots
+      if (chord) {
+        const root = chord[0] + '2', up = chord[0] + '3';
+        if (song.drums === 'drive') { if (s16 % 2 === 0) voice('tri', hz(s16 % 4 === 0 ? root : up), t, dt * 1.8, 0.32); }
+        else if (s16 % 8 === 0) voice('tri', hz(s16 === 0 ? root : chord[2] + '2'), t, dt * 7.5, 0.28);
+      }
+      // drums
+      if (song.drums === 'drive') {
+        if (s16 % 8 === 0) drum('kick', t);
+        if (s16 % 8 === 4) drum('snare', t);
+        if (s16 % 2 === 0) drum('hat', t);
+      } else if (song.drums === 'soft' && s16 % 4 === 2) drum('hat', t);
+    }
+    function music(name) {
+      musInit();
+      if (!MUS.ac || MUS.name === name) return;
+      clearInterval(MUS.timer);
+      MUS.name = name; MUS.song = SONGS[name]; MUS.step = 0; MUS.next = MUS.ac.currentTime + 0.08;
+      const song = MUS.song, total = song.lead.length * 16, dt = 60 / song.bpm / 4;
+      MUS.timer = setInterval(() => {
+        if (!alive) { clearInterval(MUS.timer); return; }
+        while (MUS.next < MUS.ac.currentTime + 0.2) {
+          if (MUS.step >= total) {
+            if (song.loop == null) { clearInterval(MUS.timer); MUS.name = null; return; }
+            MUS.step = song.loop * 16;
+          }
+          playStep(song, MUS.step, MUS.next);
+          MUS.next += dt; MUS.step++;
+        }
+      }, 40);
+    }
+    function musicStop() { clearInterval(MUS.timer); MUS.name = null; }
+    // the sound button, top right of the stage
+    const muteBtn = A.el('button', 'sd-mute', '🔊');
+    muteBtn.type = 'button';
+    muteBtn.setAttribute('aria-label', 'Music on or off');
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      MUS.muted = !MUS.muted;
+      muteBtn.textContent = MUS.muted ? '🔇' : '🔊';
+      if (MUS.out) MUS.out.gain.value = MUS.muted ? 0 : 0.5;
+      muteBtn.blur();
+    });
+    wrap.appendChild(muteBtn);
+    wrap.addEventListener('pointerdown', musInit, true);
+
     // the text box, for the walk
     const textBox = A.el('div', 'sd-text');
     textBox.appendChild(img(ART + 'box-text.png', 'sd-boxart'));
@@ -127,6 +284,7 @@ Advent.day(14, {
       stage.innerHTML = '';
       stage.className = 'sd-stage sd-walk';
       stage.appendChild(img(ART + 'forest.webp', 'sd-bg'));
+      music('route');
       const coby = sprite('coby-back', 'sd-coby', 'Coby');   // in the long grass, facing away
       const melka = sprite('melka-back', 'sd-melka', 'Melka');
       const bang = A.el('div', 'sd-bang', '!');
@@ -154,6 +312,7 @@ Advent.day(14, {
       }
       await wait(400);
       bang.hidden = false;
+      musicStop(); music('spot');
       await wait(700);
       bang.hidden = true;
       set(coby, 'coby-side', 'Coby');   // he turns round to her, on his left
@@ -164,6 +323,7 @@ Advent.day(14, {
       await say('Melka: Coby! There you are.');
       await say('Melka: I’ve been training all December…');
       await say('Melka wants to have a Pokémon battle!');
+      music('battle');
       await wipe(pickTeam);
     }
 
@@ -375,6 +535,7 @@ Advent.day(14, {
     /* ---------- part 2: picking who goes first ---------- */
     function pickTeam() {
       battle = null;
+      music('battle');
       buildField();
       ui.trainers.melka.hidden = ui.trainers.coby.hidden = false;
       showTeams();
@@ -472,6 +633,7 @@ Advent.day(14, {
     async function won() {
       controls.innerHTML = '';
       melkaReturns();
+      music('victory');
       showBanner('victory');
       logLine('Melka: Dang it! I’ll never be as cool as you!', 'sd-chat');
       await wait(TEST ? 300 : 2200);
@@ -483,6 +645,7 @@ Advent.day(14, {
     async function lost() {
       controls.innerHTML = '';
       melkaReturns();
+      music('defeat');
       showBanner('defeat');
       logLine('Coby fell face-first into the grass!');
       await wait(TEST ? 300 : 2200);
@@ -508,6 +671,7 @@ Advent.day(14, {
     /* ---------- keys ---------- */
     function key(e) {
       if (!wrap.isConnected) return;
+      musInit();
       const k = e.key;
       if (advance && (k === 'Enter' || k === ' ' || k === 'z' || k === 'Z')) {
         e.preventDefault();
@@ -554,6 +718,8 @@ Advent.day(14, {
       timers.forEach(clearTimeout);
       timers.clear();
       document.removeEventListener('keydown', key);
+      musicStop();
+      if (MUS.ac) MUS.ac.close();
     };
   },
 });
