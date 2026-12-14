@@ -1,6 +1,6 @@
 /* Day 19: The Christmas Grand Prix. A behind-the-wheel racer on a snowy circuit.
    Pick Melka (a little easier) or Coby (hard): they spin round and put their helmet on.
-   Three laps against seven very chaotic cars: they bump each other, spin, and get launched
+   Three laps (Coby: five, and harder) against seven very chaotic cars: they bump each other, spin, and get launched
    into the air, sometimes right over your head. Finish on the podium to pass.
 
    Her art comes from her sheets (assets/advent/door19/src), cut into strips by
@@ -33,13 +33,13 @@ Advent.day(19, {
     const DRAW = 260;                // segments drawn ahead
     const DEPTH = 1 / Math.tan((100 / 2) * Math.PI / 180);
     const HZ = 300;                  // the horizon on flat ground (cockpit view)
-    const LAPS = 3;
+    let LAPS = 3;                    // set by the driver: Melka 3, Coby 5
     const MAXS = 11000;              // top speed, world units a second (330 km/h)
     const KMH = 330 / MAXS;
     const GRAV = 7200;               // for flying cars
     const LEVELS = {
-      melka: { ai: [0.7, 0.8], grip: 0.27, dmg: 0.6, slot: 4, chaos: [16, 24], calm: 14, name: 'Melka' },
-      coby: { ai: [0.78, 0.88], grip: 0.33, dmg: 1, slot: 7, chaos: [11, 17], calm: 9, name: 'Coby' },
+      melka: { ai: [0.7, 0.8], grip: 0.27, dmg: 0.6, slot: 4, chaos: [16, 24], calm: 14, laps: 3, wear: 27, name: 'Melka' },
+      coby: { ai: [0.8, 0.9], grip: 0.36, dmg: 1.15, slot: 7, chaos: [9, 14], calm: 7, laps: 5, wear: 19, name: 'Coby' },
     };
     const RIVALS = [
       ['SNT', 'blue'], ['RUD', 'teal'], ['FRO', 'orange'], ['GRN', 'green'],
@@ -449,9 +449,9 @@ Advent.day(19, {
       mode = 'select'; sel = { who: null, t: 0 };
       engine(false);
       const title = A.el('div', 'gp-title', 'The Christmas Grand Prix');
-      const story = A.el('p', 'gp-story', 'Three laps of the snowy circuit against seven very chaotic drivers. Finish on the podium!');
+      const story = A.el('p', 'gp-story', 'Race the snowy circuit against seven very chaotic drivers. Finish on the podium!');
       const pickRow = A.el('div', 'gp-pick');
-      [['melka', 'Melka', 'A little easier'], ['coby', 'Coby', 'Hard']].forEach(([k, name, blurb]) => {
+      [['melka', 'Melka', 'A little easier · 3 laps'], ['coby', 'Coby', 'Hard · 5 laps']].forEach(([k, name, blurb]) => {
         const card = A.el('button', 'gp-card');
         card.type = 'button';
         card.dataset.who = k;
@@ -464,7 +464,7 @@ Advent.day(19, {
 
     function choose(k) {
       audioInit();
-      who = k; L = LEVELS[k];
+      who = k; L = LEVELS[k]; LAPS = L.laps;
       sel = { who: k, t: 0 };
       mode = 'suit';
       hide();
@@ -633,7 +633,7 @@ Advent.day(19, {
       P.z = wrapZ(P.z + P.speed * dt);
       P.run += P.speed * dt;
       timing(P);
-      P.tyres = Math.min(100, P.tyres + (Math.abs(P.speed) * dt / TRACK) * 27 + (Math.abs(P.steer) > 0.6 && pct > 0.7 ? dt * 0.5 : 0));
+      P.tyres = Math.min(100, P.tyres + (Math.abs(P.speed) * dt / TRACK) * L.wear + (Math.abs(P.steer) > 0.6 && pct > 0.7 ? dt * 0.5 : 0));
       P.fuel = Math.max(0.08, P.fuel - Math.abs(P.speed) * dt / (TRACK * LAPS * 1.15));
       P.hitCD = Math.max(0, (P.hitCD || 0) - dt);
       P.slide = Math.max(0, P.slide - dt); P.ice = Math.max(0, P.ice - dt);
@@ -1761,6 +1761,7 @@ Advent.day(19, {
       for (let f = 0; f < frames && mode !== 'end' && mode !== 'reveal'; f++) {
         held.clear();
         if (mode === 'race') {
+          if (!P.boxAsk && P.laps < LAPS - 1 && (P.tyres > 55 || P.dmg >= 40)) hit.add('box');
           let bend = 0, sb = 0;
           for (let k = 2; k < 26; k++) { const c = segAt(P.z + k * SEG).curve; if (Math.abs(c) > Math.abs(bend)) bend = c; }
           const here = segAt(P.z).curve;
@@ -1784,9 +1785,9 @@ Advent.day(19, {
           if (here < -1.5 && pct > 0.5) { held.delete('right'); held.add('left'); }
           if (Math.abs(P.x) > 0.85) { held.delete('left'); held.delete('right'); held.add(P.x > 0 ? 'left' : 'right'); }
         } else if (mode === 'pit') {
-          hit.add('brake');
-          const w = pit.wheels && pit.wheels.find((x) => !x.done);
-          if (w) hit.add(w.key); else hit.add('gas');
+          if (pit.phase === 'in') { if (pit.pos > 0.97) hit.add('brake'); }
+          else if (pit.phase === 'tyres') { const w = pit.wheels.find((x) => !x.done); if (w && f % 12 === 0) hit.add(w.key); }
+          else if (pit.t > pit.wait + 0.3) hit.add('gas');
         }
         cancelAnimationFrame(raf); frame(last + 1000 / 60);
       }
