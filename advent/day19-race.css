@@ -1,0 +1,97 @@
+/* Day 19: The Christmas Grand Prix. One 16:9 canvas; the screens over it are sized in cqw of .gp-stage. */
+.gp {
+  width: min(100%, calc((94vh - 120px) * 16 / 9));
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Trebuchet MS', 'Nunito', sans-serif;
+  color: #2a1a14;
+}
+.gp:fullscreen { width: 100vw; height: 100vh; background: #10131c; display: flex; flex-direction: column; justify-content: center; }
+.gp:fullscreen .gp-stage { width: min(100vw, calc((100vh - 40px) * 16 / 9)); margin: 0 auto; }
+.gp:fullscreen .gp-bar { color: #c9d3f6; width: min(100vw, calc((100vh - 40px) * 16 / 9)); margin: 10px auto 0; }
+
+.gp-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #3d8ff0;
+  box-shadow: 0 0 0 4px #16100c, 0 10px 24px rgba(20, 10, 30, .35);
+  container-type: inline-size;
+}
+.gp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.gp-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 10px; font-size: 13px; color: #6b4a3a;
+}
+.gp-barbtns { display: flex; gap: 8px; flex: none; }
+.gp-fs {
+  flex: none; border: 2px solid #2a1a14; background: #f7ecd6; color: #2a1a14;
+  border-radius: 8px; padding: 4px 10px; font: inherit; font-weight: 700; cursor: pointer;
+}
+.gp-fs:hover { background: #fff6e2; }
+
+/* ---------- the screens over the game ---------- */
+.gp-over {
+  position: absolute; inset: 0; display: none;
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 1.2cqw; text-align: center;
+}
+.gp-over.on { display: flex; }
+.gp-over.select { justify-content: flex-start; padding-top: 3.5cqw; }
+.gp-over.pause { background: rgba(14, 18, 34, .6); }
+.gp-over.end { justify-content: flex-start; padding-top: 2.5cqw; gap: .6cqw; }
+
+.gp-title, .gp-big {
+  font-weight: 900; font-style: italic; color: #fff6e2; letter-spacing: .02em;
+  text-shadow: .3cqw .3cqw 0 #16100c, -.15cqw -.15cqw 0 #16100c, .15cqw -.15cqw 0 #16100c, -.15cqw .15cqw 0 #16100c;
+}
+.gp-title { font-size: 5.6cqw; color: #ffd23c; }
+.gp-big { font-size: 4.6cqw; }
+.gp-over.end.win .gp-big { color: #ffd23c; }
+.gp-story, .gp-score {
+  margin: 0; padding: .3cqw 1cqw; border-radius: .8cqw; background: rgba(14, 18, 34, .45); max-width: 64cqw;
+  color: #fff6e2; font-size: 1.7cqw; font-weight: 700; text-shadow: .15cqw .15cqw 0 #16100c;
+}
+.gp-score { font-size: 2.2cqw; }
+
+.gp-pick { display: flex; gap: 5cqw; margin-top: 1.2cqw; }
+.gp-card {
+  width: 21cqw; display: flex; flex-direction: column; align-items: center; gap: .3cqw;
+  padding: 1cqw .8cqw 1.4cqw; cursor: pointer;
+  background: linear-gradient(rgba(247, 236, 214, .12) 62%, rgba(247, 236, 214, .95) 62%); border: .35cqw solid #16100c; border-radius: 1.4cqw;
+  box-shadow: 0 .5cqw 0 rgba(22, 16, 12, .6);
+  font: inherit; color: #16100c;
+  transition: transform .08s, background .12s;
+}
+.gp-card:hover, .gp-card:focus-visible { background: linear-gradient(rgba(255, 246, 226, .3) 62%, #fff6e2 62%); transform: translateY(-.4cqw); outline: none; }
+.gp-card-space { height: 17cqw; }   /* the driver is drawn on the canvas behind */
+.gp-card b { font-size: 2.6cqw; font-style: italic; color: #c8241c; }
+.gp-card span { font-size: 1.5cqw; font-weight: 700; }
+
+.gp-btns { display: flex; gap: 1.4cqw; justify-content: center; margin-top: .6cqw; flex-wrap: wrap; }
+.gp-btn {
+  border: .3cqw solid #16100c; border-radius: 1cqw; cursor: pointer;
+  background: #d8352f; color: #fff6e2; font: inherit; font-weight: 800; font-size: 1.8cqw;
+  padding: .7cqw 2cqw; box-shadow: 0 .4cqw 0 #16100c;
+}
+.gp-btn.alt { background: #f7ecd6; color: #16100c; }
+.gp-btn:hover, .gp-btn:focus-visible { filter: brightness(1.1); outline: none; }
+
+/* ---------- touch buttons ---------- */
+.gp-touch { display: none; position: absolute; inset: 0; pointer-events: none; }
+.gp-touch.on { display: block; }
+.gp-tb {
+  position: absolute; pointer-events: auto; touch-action: none;
+  border: .3cqw solid rgba(255, 255, 255, .8); border-radius: 50%;
+  background: rgba(20, 22, 28, .35); color: #fff; font: inherit; font-weight: 900; font-size: 2.2cqw;
+  width: 10cqw; height: 10cqw;
+}
+.gp-tb-left { left: 19cqw; bottom: 2cqw; }
+.gp-tb-right { left: 31cqw; bottom: 2cqw; }
+.gp-tb-brake { right: 23cqw; bottom: 2cqw; font-size: 1.6cqw; }
+.gp-tb-boost { right: 35cqw; bottom: 2cqw; font-size: 1.6cqw; }
+.gp-tb-box { right: 15cqw; top: 10cqw; width: 6.5cqw; height: 6.5cqw; font-size: 1.5cqw; }
