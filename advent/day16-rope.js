@@ -17,49 +17,49 @@
   /* ================= the levels (1600 x 900 room; the floor is at y 880) ================= */
   // cat.x is where the cat's mouth is. ropes: a = anchor, len = yarn length (default: just taut).
   const LEVELS = [
-    { room: 'room-window', name: 'One Snip', hint: true,
+    { room: 'bg-box', name: 'One Snip', hint: true,
       candy: [800, 380], cat: { x: 800 },
       ropes: [{ a: [800, 130] }],
       ties: [[800, 520], [800, 610], [800, 700]] },
-    { room: 'room-window', name: 'Swing Time',
+    { room: 'bg-lounge', name: 'Swing Time',
       candy: [800, 257], cat: { x: 1400 },
       ropes: [{ a: [500, 120], len: 330 }, { a: [1100, 120], len: 330 }],
       ties: [[905, 382], [1100, 450], [1295, 382]] },
-    { room: 'room-fire', name: 'Grabby Cups',
+    { room: 'bg-hearth', name: 'Grabby Cups',
       candy: [480, 160], cat: { x: 975 },
       ropes: [{ a: [300, 90], len: 200 }],
       cups: [{ x: 740, y: 320, r: 270 }],
       ties: [[480, 290], [750, 585], [975, 660]] },
-    { room: 'room-fire', name: 'Boing',
+    { room: 'bg-cattree', name: 'Boing',
       candy: [300, 300], cat: { x: 1000 },
       ropes: [{ a: [300, 100] }],
       cushions: [{ x: 330, y: 720, w: 230, rot: 0.44 }],
       ties: [[300, 480], [590, 545], [830, 632]] },
-    { room: 'room-kitchen', name: 'Bubble Trouble',
+    { room: 'bg-counter', name: 'Bubble Trouble',
       candy: [300, 380], cat: { x: 1000 },
       ropes: [{ a: [300, 200] }],
       bubbles: [{ x: 300, y: 690 }],
       mice: [{ x: 110, y: 470, dir: 1 }],
       ties: [[300, 560], [700, 555], [972, 190]] },
-    { room: 'room-kitchen', name: 'Stocking Stuffers',
+    { room: 'bg-xmasroom', name: 'Stocking Stuffers',
       candy: [250, 200], cat: { x: 1340 },
       ropes: [{ a: [250, 60] }],
       stockings: [{ a: [250, 620], b: [1340, 150] }],
       sprays: [{ x: 1080, y: 420, dir: 1, every: 2.4, phase: 0.6 }],
       ties: [[250, 420], [1340, 300], [1340, 600]] },
-    { room: 'room-garden', name: 'Twinkle Trap', help: 'Tap the laser.',
+    { room: 'bg-snowyard', name: 'Twinkle Trap', help: 'Tap the laser.',
       candy: [400, 330], cat: { x: 1200 },
       sliders: [{ y: 110, x0: 300, x1: 1300, x: 400 }],
       ropes: [{ slider: 0, len: 220 }],
       lights: [{ a: [1020, 480], b: [1380, 480], laser: [1480, 250] }],
       ties: [[800, 330], [1200, 330], [1200, 640]] },
-    { room: 'room-garden', name: 'Roomba Ride',
+    { room: 'bg-kitchen', name: 'Roomba Ride',
       candy: [900, 300], cat: { x: 1400 },
       ropes: [{ a: [900, 110] }],
       roombas: [{ y: 840, x0: 200, x1: 1400, speed: 260 }],
       cucumbers: [{ x: 650, y: 690 }],
       ties: [[900, 450], [900, 620], [1150, 744]] },
-    { room: 'room-attic', name: 'Paws Off',
+    { room: 'bg-workshop', name: 'Paws Off',
       candy: [500, 250], cat: { x: 1140 },
       ropes: [{ a: [330, 110], len: 220 }, { a: [700, 80], len: 260 }],
       cups: [{ x: 1000, y: 200, r: 260 }],
@@ -433,7 +433,7 @@
       const pic = (name) => {
         if (!img[name]) {
           const i = new Image();
-          i.src = ART + name + (name.startsWith('room-') ? '.jpg' : '.png') + V;
+          i.src = ART + name + (name.startsWith('bg-') ? '.jpg' : '.png') + V;
           img[name] = i;
         }
         return img[name];
@@ -635,22 +635,14 @@
         ctx.restore();
       }
 
+      // her square room, stretched across the whole width; the top is cut off so the floor stays in
       function drawRoom() {
-        const r = size(level.room);
-        const h = W / r.w * r.h, y = H - h;
-        const [cr, cg, cb] = r.wall;
-        const g = ctx.createLinearGradient(0, 0, 0, y + 40);
-        g.addColorStop(0, `rgb(${cr * 0.55 | 0},${cg * 0.55 | 0},${cb * 0.6 | 0})`);
-        g.addColorStop(1, `rgb(${cr},${cg},${cb})`);
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, y + 40);
-        const i = pic(level.room);
-        if (i.complete && i.naturalWidth) {
-          ctx.drawImage(i, 0, y, W, h);
-          const f = ctx.createLinearGradient(0, y - 1, 0, y + 46);
-          f.addColorStop(0, `rgba(${cr},${cg},${cb},1)`);
-          f.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
-          ctx.fillStyle = f; ctx.fillRect(0, y - 1, W, 47);
-        }
+        const r = size(level.room), i = pic(level.room);
+        ctx.fillStyle = '#3a2430'; ctx.fillRect(0, 0, W, H);
+        if (!i.complete || !i.naturalWidth) return;
+        const sh = r.w * H / W, sy = (r.h - sh) * (level.roomY != null ? level.roomY : 0.8);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(i, 0, sy, r.w, sh, 0, 0, W, H);
       }
 
       function catFrame(t) {

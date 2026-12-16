@@ -3,7 +3,8 @@
 1 Habbi (tabby), 2 Parker (black), 3 churu, biscuits, hair ties, hearts, crumbs
 4 yarn, suction cups, bubbles, squeaky mouse, scratching post, cat beds
 5 stockings, roomba, laser pointer, Christmas lights, cucumber, spray bottle, rival paw
-7 the five room strips (backgrounds), 8 the buttons, portraits and panels, 9 bubble pop, cushion, puffs
+7 the five room strips (no longer used: replaced by 10 and 11), 8 the buttons, portraits and panels, 9 bubble pop, cushion, puffs
+10, 11 her square room pictures, six on each sheet: the backgrounds
 (sheet 6 is a second take of 4/5 and is not used)
 
 Each sprite is a box on its sheet. In 'c' mode only the shapes whose middle lies in the box are kept,
@@ -112,9 +113,14 @@ BOX_MODE = {'btn-continue', 'tutorial', 'cup-glow', 'stocking-swirl-1', 'stockin
             'ui-tie-purple', 'ui-tie-blue'}
 # whole panels on sheet 8, kept with their own boxes
 PANELS = {'panel-win': (5, 710, 655, 1022), 'panel-lose': (658, 735, 1185, 1022)}
-# her room strips on sheet 7, inside the dark frame lines
-ROOMS = ['room-window', 'room-fire', 'room-kitchen', 'room-garden', 'room-attic']
-ROOM_Y = [(2, 196), (206, 411), (415, 609), (618, 807), (817, 1022)]
+# her square rooms, 3 across and 2 down on sheets 10 and 11 (inset past the rounded corners)
+ROOMS = {
+    10: (['bg-box', 'bg-hearth', 'bg-cattree', 'bg-undertree', 'bg-counter', 'bg-snowyard'],
+         [(6, 509), (516, 1020), (1027, 1530)], [(7, 509), (515, 1018)]),
+    11: (['bg-lounge', 'bg-xmasroom', 'bg-kitchen', 'bg-summer', 'bg-workshop', 'bg-snowyard-2'],
+         [(6, 511), (515, 1023), (1029, 1531)], [(5, 507), (513, 1017)]),
+}
+INSET = 10
 
 
 def trim(img):
@@ -167,13 +173,15 @@ def main():
         img, _ = trim(ui.crop(box))
         img.save(OUT / f'{name}.png', optimize=True)
         atlas[name] = {'w': img.width, 'h': img.height}
-    rooms = Image.open(SRC / '7.webp').convert('RGB')
-    for name, (y0, y1) in zip(ROOMS, ROOM_Y):
-        img = rooms.crop((3, y0, rooms.width - 3, y1))
-        img.save(OUT / f'{name}.jpg', quality=90)
-        # the wall colour along the strip's top, for the wall painted above it
-        top = np.array(img)[2:10, img.width // 3: 2 * img.width // 3].reshape(-1, 3)
-        atlas[name] = {'w': img.width, 'h': img.height, 'wall': [int(v) for v in np.median(top, 0)]}
+    for n, (names, cols, rows) in ROOMS.items():
+        sheet = Image.open(SRC / f'{n}.webp').convert('RGB')
+        k = 0
+        for y0, y1 in rows:
+            for x0, x1 in cols:
+                img = sheet.crop((x0 + INSET, y0 + INSET, x1 - INSET, y1 - INSET))
+                img.save(OUT / f'{names[k]}.jpg', quality=92)
+                atlas[names[k]] = {'w': img.width, 'h': img.height}
+                k += 1
     js = ('/* made by tools/make_door16_rope_art.py: each sprite\'s size; for the cats, ax/ay is where the '
           'body\'s bottom-left sits */\nwindow.D16_ATLAS = ' + json.dumps(atlas, separators=(',', ':')) + ';\n')
     (ROOT / 'advent/day16-rope-atlas.js').write_text(js, encoding='utf-8')
