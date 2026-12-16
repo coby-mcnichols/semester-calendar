@@ -1,4 +1,4 @@
-/* Day 16: Churu Drop. Pick Parker or Habbi, then cut the yarn so the churu falls into the cat's mouth,
+/* Day 18 (file still named day16): Churu Drop. Pick Parker or Habbi, then cut the yarn so the churu falls into the cat's mouth,
    picking up the three hair ties on the way. Nine rooms, each with one new thing: cups that grab
    the churu, a cushion to bounce on, bubbles and a squeaky mouse, magic stockings and a spray bottle,
    a sliding scratching post with Christmas lights and a laser switch, a roomba and a cucumber, and a
@@ -412,8 +412,8 @@
   if (typeof Advent === 'undefined') return;
 
   /* ================= the door ================= */
-  Advent.day(16, {
-    title: 'Day 16 · Churu Drop',
+  Advent.day(18, {
+    title: 'Day 18 · Churu Drop',
     wide: true,
     mount(root, A) {
       const ART = 'assets/advent/door16-rope/';
