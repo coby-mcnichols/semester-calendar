@@ -38,8 +38,8 @@ Advent.day(19, {
     const KMH = 330 / MAXS;
     const GRAV = 7200;               // for flying cars
     const LEVELS = {
-      melka: { ai: [0.7, 0.8], grip: 0.27, dmg: 0.6, slot: 4, chaos: [16, 24], calm: 14, laps: 3, wear: 27, name: 'Melka' },
-      coby: { ai: [0.8, 0.9], grip: 0.36, dmg: 1.15, slot: 7, chaos: [9, 14], calm: 7, laps: 5, wear: 19, name: 'Coby' },
+      melka: { ai: [0.7, 0.8], grip: 0.27, dmg: 0.6, slot: 4, chaos: [16, 24], front: 1, calm: 14, laps: 3, wear: 27, name: 'Melka' },
+      coby: { ai: [0.8, 0.9], grip: 0.36, dmg: 1.15, slot: 7, chaos: [9, 14], front: 0.75, calm: 7, laps: 5, wear: 19, name: 'Coby' },
     };
     const RIVALS = [
       ['SNT', 'blue'], ['RUD', 'teal'], ['FRO', 'orange'], ['GRN', 'green'],
@@ -856,7 +856,7 @@ Advent.day(19, {
           let dz = b.z - a.z; if (dz > TRACK / 2) dz -= TRACK; if (dz < -TRACK / 2) dz += TRACK;
           if (Math.abs(dz) > SEG * 0.8 || Math.abs(a.x - b.x) > 0.38) continue;
           const [back, front] = dz > 0 ? [a, b] : [b, a];
-          const wild = raceT > L.calm && (front.state === 'wreck' || back.speed > front.speed + 2500) && Math.random() < 0.35;
+          const wild = raceT > L.calm && (front.state === 'wreck' || back.speed > front.speed + 2500) && Math.random() < 0.35 * L.front;
           if (!wild) {
             // a nudge: the one behind lifts off and they ease apart
             const p = Math.sign(a.x - b.x || 1) * 0.06; a.x += p; b.x -= p;
@@ -904,6 +904,9 @@ Advent.day(19, {
       const behind = byDist(running.filter((c) => rel(c) < 0));
       const ahead = byDist(running.filter((c) => rel(c) > 0));
       const r = Math.random();
+      // front: how often the crashes up ahead go ahead (Coby's are a bit rarer); the ones
+      // from behind, over your head, are left as they are
+      if (r >= 0.4 && Math.random() > L.front) return;
       if (r < 0.4 && behind.length) {
         // one comes over the top of you
         const c = behind[0];
