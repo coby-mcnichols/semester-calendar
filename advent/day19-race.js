@@ -328,7 +328,7 @@ Advent.day(19, {
     }
     muteBtn.addEventListener('click', () => {
       AU.muted = !AU.muted;
-      muteBtn.textContent = AU.muted ? '🔇 Sound off' : '🔊 Sound on';
+      muteBtn.textContent = phone ? (AU.muted ? '🔇' : '🔊') : (AU.muted ? '🔇 Sound off' : '🔊 Sound on');
       if (AU.master) AU.master.gain.value = AU.muted ? 0 : 1;
       muteBtn.blur();
     });
@@ -521,6 +521,24 @@ Advent.day(19, {
         b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
         touch.appendChild(b);
       });
+    }
+    // phone: the race takes the whole screen (iPhones can't go full screen), the thumb
+    // buttons sit big in the corners, the keyboard hints go, and a ✕ leaves. Upright, it asks
+    // to be turned sideways (and pauses the race). Desktops and tablets are left as they were.
+    const phone = canTouch && Math.min(screen.width, screen.height) < 600;
+    const upright = window.matchMedia ? matchMedia('(orientation: portrait)') : null;
+    const onTurn = () => { if (upright.matches) pauseGame(); };
+    if (phone) {
+      wrap.classList.add('gp-phone');
+      wrap.appendChild(touch);
+      muteBtn.textContent = '🔊';
+      const exit = A.el('button', 'gp-fs', '✕');
+      exit.type = 'button';
+      exit.setAttribute('aria-label', 'Back to the calendar');
+      exit.addEventListener('click', () => A.close());
+      btns.replaceChildren(exit, muteBtn);
+      wrap.appendChild(A.el('div', 'gp-turn', '📱↻ Turn your phone sideways to race'));
+      if (upright) upright.addEventListener('change', onTurn);
     }
     // the pause button and the camera button drawn on the HUD can be clicked
     cv.addEventListener('pointerdown', (e) => {
@@ -1812,6 +1830,7 @@ Advent.day(19, {
       document.removeEventListener('keydown', down);
       document.removeEventListener('keyup', up);
       window.removeEventListener('blur', blurHandler);
+      if (phone && upright) upright.removeEventListener('change', onTurn);
       if (AU.ctx) AU.ctx.close();
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     };

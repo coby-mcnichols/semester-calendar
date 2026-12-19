@@ -95,3 +95,35 @@
 .gp-tb-brake { right: 23cqw; bottom: 2cqw; font-size: 1.6cqw; }
 .gp-tb-boost { right: 35cqw; bottom: 2cqw; font-size: 1.6cqw; }
 .gp-tb-box { right: 15cqw; top: 10cqw; width: 6.5cqw; height: 6.5cqw; font-size: 1.5cqw; }
+
+/* ---------- phone: the whole screen, big thumb buttons (only on touch phones) ---------- */
+.gp.gp-phone {
+  position: fixed; inset: 0; z-index: 5; width: auto; margin: 0;
+  background: #10131c; display: flex; align-items: center; justify-content: center;
+  touch-action: none;
+}
+.gp-phone .gp-stage { width: min(100vw, calc(100dvh * 16 / 9)); border-radius: 0; box-shadow: none; }
+.gp-phone .gp-bar { position: absolute; top: max(6px, env(safe-area-inset-top)); left: max(6px, env(safe-area-inset-left)); margin: 0; z-index: 3; }
+.gp-phone .gp-hint { display: none; }
+.gp-phone .gp-barbtns { flex-direction: column; gap: 6px; }
+.gp-phone .gp-fs { width: 40px; height: 40px; padding: 0; font-size: 18px; opacity: .85; }
+.gp-phone .gp-touch { z-index: 2; }
+.gp-phone .gp-tb {
+  width: 72px; height: 72px; font-size: 22px; border-width: 3px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  background: rgba(20, 22, 28, .3);
+}
+.gp-phone .gp-tb:active { background: rgba(255, 255, 255, .3); }
+.gp-phone .gp-tb-left { left: max(14px, env(safe-area-inset-left)); }
+.gp-phone .gp-tb-right { left: calc(max(14px, env(safe-area-inset-left)) + 84px); }
+.gp-phone .gp-tb-brake { right: max(14px, env(safe-area-inset-right)); font-size: 13px; }
+.gp-phone .gp-tb-boost { right: calc(max(14px, env(safe-area-inset-right)) + 84px); font-size: 13px; }
+.gp-phone .gp-tb-box { right: max(14px, env(safe-area-inset-right)); top: 50%; translate: 0 -110%; width: 52px; height: 52px; font-size: 12px; }
+.gp-turn { display: none; }
+@media (orientation: portrait) {
+  .gp-phone .gp-turn {
+    display: flex; position: absolute; inset: 0; z-index: 4; align-items: center; justify-content: center;
+    padding: 30px; text-align: center; background: #10131c; color: #ffd23c;
+    font-size: 24px; font-weight: 900; font-style: italic;
+  }
+}
